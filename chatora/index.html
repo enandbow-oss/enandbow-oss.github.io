@@ -201,7 +201,7 @@ var STAGES=[
   len:40,interval:1.68},
  {name:"ステージ5",place:"星空のてっぺん",sky:["#1c2450","#3d3a78","#7a6bb0"],deco:"stars",
   pool:["dog","snake","vacuum","cucumber","bat","spray","mouse","thunder","dryer","owl","roomba","shower","nailclipper","bee"],
-  boss:{type:"grandpa",name:"コラーハンマーおじいちゃん",hp:700,r:62,hint:"体力1/5で巨大ハンマー、1/7で超巨大盆栽！"},
+  boss:{type:"grandpa",name:"コラーハンマーおじいちゃん",hp:700,r:62,hint:"盆栽は花火・魚で消せない！体力1/5で超巨大盆栽！"},
   len:42,interval:1.55},
  {name:"ステージ6",place:"月夜の妖怪山",sky:["#14263e","#264b5e","#4a7a72"],deco:"yokai",
   pool:["karakasa","karakasa","chouchin","kappa","nekomusume","ittanmomen","oomeda","chouchin","kappa","nurikabe"],
@@ -1011,7 +1011,6 @@ function bellLegend(){
  h+='<div class="wide"><span class="dot blinkred" style="background:#f5514f"></span>点滅赤（20%）＝猫の群れで敵と玉を一掃！</div>';
  return h+"</div>";
 }
-
 /* プレイ回数カウンター（外部の無料カウンター。失敗してもゲームに影響しない） */
 var PLAY_COUNTER_URL="https://abacus.jasoncameron.dev";
 var PLAY_COUNTER_NS="chatora-daibouken-enandbow";
@@ -1045,12 +1044,12 @@ function showTitle(){
   '赤のボムベルは20%の確率で点滅赤ボムベルになるよ。キャッチすると肉球ボム+1に加えて、キジトラ・クロネコ・白猫・三毛猫の群れが画面の下から上へ駆け抜けて、画面上の敵と敵の玉を一掃！ボスは踏み荒らされて大ダメージだよ。<br>'+
   '缶詰ミサイルはLv4で前2・後ろ2の4方向、Lv5で前3・後ろ3の6方向、Lv6で前4・後ろ4の8方向に飛ぶよ！<br>'+
   '魚型ミサイルはLv2ツイン、Lv3で3方向、Lv4で3方向ウェーブ、Lv5で反射魚型ミサイル（当たると90度曲がって次の敵にも当たる・最大3回）！<br>'+
-  '花火ミサイルは敵を追いかけずゆっくり飛んで、当たると花火になって開き、花火に触れた周りの敵にもダメージ！Lv1まっすぐ、Lv2でV字の2方向まで。Lv3〜7は花火の色・大きさ・演出が変わって（青い二重→きらめき→紫の三重→虹色四重）、Lv7は花火大会みたいな大玉花火！花火に触れた敵の玉も消えるよ。<br>'+
-  'おとも魚も一緒に攻撃（最大Lv7）。Lv4で4匹が回転＆シールド（魚が敵の玉を防ぐ）、Lv5で回転スピードUP＆広がったり縮んだり、Lv6でさらに回転スピードUP＆回転魚ミサイル発射、Lv7でミサイル3方向発射！<br>'+
+  '花火ミサイルは敵を追いかけずゆっくり飛んで、当たると花火になって開き、花火に触れた周りの敵にもダメージ！Lv1まっすぐ、Lv2でV字の2方向まで。Lv3〜7は花火の色・大きさ・演出が変わって（青い二重→きらめき→紫の三重→虹色四重）、Lv7は花火大会みたいな大玉花火！花火に触れた敵の玉も消えるよ（コラーおじいちゃんの盆栽だけは消えない！）。<br>'+
+  'おとも魚も一緒に攻撃（最大Lv7）。Lv4で4匹が回転＆シールド（魚が敵の玉を防ぐ。ただし盆栽は防げない）、Lv5で回転スピードUP＆広がったり縮んだり、Lv6でさらに回転スピードUP＆回転魚ミサイル発射、Lv7でミサイル3方向発射！<br>'+
   '武器（ミサイル）・バリアLv3・おとも魚Lv7が全部MAXになると、猫マックスロボに変身！1分間無敵で、体当たりで敵を倒せるよ！<br>'+
-  'ボスはキャラごとの武器で襲ってくる（大根・掃除機・盆栽…）。6面は妖怪山！ぬりかべ・大目玉・カラカサ・一反木綿・猫娘たちと、四方を回る天狗が待ってるよ。<br>'+
+  'ボスはキャラごとの武器で襲ってくる（大根・掃除機・盆栽…）。5面のコラーおじいちゃんは、体力が1/5になると超巨大盆栽を投げつけてくるよ。6面は妖怪山！ぬりかべ・大目玉・カラカサ・一反木綿・猫娘たちと、四方を回る天狗が待ってるよ。<br>'+
   '天狗の次は7面・宇宙ステージ！衛星や色々な宇宙人、岩石が飛び交って、ボスは月の岩宇宙人だよ。<br>'+
-  '宇宙ではてらちゃんも宇宙服を着るよ。そして最終ステージはボスだけ！大きな火星を背に、タコ型宇宙人が8本の腕を順番に伸ばして、口から墨を吐いてくる。墨に当たると大きな墨跡でてらちゃんが見えなくなるよ。体力が残り1/5になると赤くなって画面の中央へ移動し、8本の足を画面いっぱいに伸ばしてゆっくり回転させながら、3方向に墨を吐いてくる！<br>全ステージクリアすると、名シーンとキャラクター紹介のエンディングロールが見られるよ。</p>'+
+  '宇宙ではてらちゃんも宇宙服を着るよ。そして最終ステージはボスだけ！大きな火星を背に、タコ型宇宙人が8本の腕を順番に伸ばして、口から墨を吐いてくる。墨に当たると大きな墨跡でてらちゃんが見えなくなるよ。体力が残り1/5になると赤くなって画面の中央へ移動し、8本の足を画面いっぱいに伸ばしてぐるぐる回転させながら、3方向に墨を吐いてくる！<br>全ステージクリアすると、名シーンとキャラクター紹介のエンディングロールが見られるよ。</p>'+
   '<div class="stages">'+STAGES.map(function(s,i){return "<span>"+(i+1)+". "+s.place+"</span>";}).join("")+"</div>"+
   bellLegend()+
   '</div><div class="panel-foot"><p class="playcount" id="playCount" style="display:none"></p><button class="bigbtn" id="startBtn" type="button">スタート！</button>'+
@@ -1551,10 +1550,10 @@ function moonrockArmHit(bo,p){
 
 /* ---------- 最終ボス：タコ型宇宙人 ---------- */
 /* 赤化後（体力1/5）：伸びる手の攻撃は無し。画面の中央へ移動し、
-   8本の足を画面いっぱいに伸ばしてゆっくり回転させながら墨を吐く */
+   8本の足を画面いっぱいに伸ばしてぐるぐる回転させながら墨を吐く */
 var OCTO_CENTER_T=1.4;    /* 中央へ移動して足を伸ばしきるまでの時間（秒） */
 var OCTO_LEG_LEN=470;     /* 足の長さ：中央から画面の隅（約432）より長く、画面いっぱいに届く */
-var OCTO_SPIN_SPEED=.22;  /* 足の回転速度（rad/秒）。ゆっくり回る */
+var OCTO_SPIN_SPEED=.66;  /* 足の回転速度（rad/秒）。当初の.22の3倍でぐるぐる回る */
 /* 8本の腕の付け根：体の下側の弧に左から1〜8番の順に並ぶ */
 function octoBase(bo,i){
  var a=Math.PI*(.92-.84*i/7);
@@ -1603,7 +1602,7 @@ function addInkSplat(){
 function updateOctoBoss(bo,p,dt){
  if(bo.inkRed){
   /* 赤化後：画面の中央へ移動し、8本の足を画面いっぱいに伸ばして
-     ゆっくり回転させながら墨を吐く。伸びる手の攻撃はしない */
+     ぐるぐる回転させながら墨を吐く。伸びる手の攻撃はしない */
   if(bo.octoPhase===1){ /* 中央へ移動しながら足を伸ばしていく */
    bo.octoPhaseT+=dt;
    var k=clamp(bo.octoPhaseT/OCTO_CENTER_T,0,1);
@@ -1948,12 +1947,13 @@ function update(dt){
   var prog=clamp(fw.t/.16,0,1);
   fw.curR=fw.r*(.25+.75*(1-Math.pow(1-prog,3))); /* 一気に開いて、ゆっくり止まる */
   if(G.mode==="playing"){
-   /* 花火に触れた敵の玉（ボスの飛び道具も）は消える */
+   /* 花火に触れた敵の玉（ボスの飛び道具も）は消える。
+      ただしコラーおじいちゃんの盆栽（超巨大盆栽も）は花火では消せない */
    if(G.ebullets.length){
     var kept=[];
     G.ebullets.forEach(function(eb){
      var ehr=fw.curR+(eb.vr||eb.r||6)*.6;
-     if(dist2(fw.x,fw.y,eb.x,eb.y)<ehr*ehr){
+     if(eb.kind!=="bonsai"&&dist2(fw.x,fw.y,eb.x,eb.y)<ehr*ehr){
       G.score+=10;
       if(Math.random()<.6)
        G.parts.push({x:eb.x,y:eb.y,vx:rnd(-40,40),vy:rnd(-60,10),t:0,
@@ -2131,7 +2131,8 @@ function update(dt){
   b.x+=b.vx*dt;b.y+=b.vy*dt;
   return b.y>-40&&b.y<H+40&&b.x>-40&&b.x<W+40&&b.age<4;
  });
- /* Lv4以上のシールド：回転する魚に触れた敵の玉（ボスの飛び道具も）は消える */
+ /* Lv4以上のシールド：回転する魚に触れた敵の玉（ボスの飛び道具も）は消える。
+    ただしコラーおじいちゃんの盆栽（超巨大盆栽も）は魚では防げない */
  var shieldFish=null;
  if(p.options>=4&&p.dead<=0){
   shieldFish=[];
@@ -2156,7 +2157,7 @@ function update(dt){
    var wob=Math.cos(b.age*b.wobF+b.phase)*b.wobA*dt;
    b.x+=b.px*wob;b.y+=b.py*wob;
   }
-  if(shieldFish){
+  if(shieldFish&&b.kind!=="bonsai"){
    for(var sbi=0;sbi<shieldFish.length;sbi++){
     var sf=shieldFish[sbi],shr=19+(b.r||6)*.75;
     if(dist2(b.x,b.y,sf.x,sf.y)<shr*shr){
@@ -2611,7 +2612,7 @@ function updateBoss(dt){
   if(bo.mouthT>0)bo.mouthT-=dt;
   /* 体力が残り1/5になったら赤くなる：伸びる手は無しになり、
      画面の中央へ移動して8本の足を画面いっぱいに伸ばし、
-     ゆっくり回転させながら墨を吐いてくる */
+     ぐるぐる回転させながら墨を吐いてくる */
   if(frac<=.2&&!bo.inkRed){
    bo.inkRed=true;bo.octoPhase=1;bo.octoPhaseT=0;bo.octoExt=0;
    bo.octoFromX=bo.x;bo.octoFromY=bo.y;
@@ -2635,14 +2636,16 @@ function updateBoss(dt){
    floater(bo.x,bo.y-bo.r-24,"コラー！！巨大ハンマーが来る！","#ff5252");
    burst(bo.x,bo.y,"#ffb35c",22,220);
   }
-  /* 体力が残り1/7になったら、一度だけ超巨大な盆栽を高速で投げてくる。
-     大きく振りかぶってから投げるので、その間に逃げ場を探す */
-  if(bo.giantBonsaiState===0&&frac<=1/7&&p.dead<=0&&bo.diveState===0){
+  /* 体力が残り1/5になったら、一度だけ超巨大な盆栽を高速で投げつけてくる。
+     大きく振りかぶってから投げるので、その間に逃げ場を探す。
+     盆栽は花火でもおとも魚でも消せないので、かわすしかない。
+     巨大ハンマーの開始と重なるので、告知は上にずらして両方見せる */
+  if(bo.giantBonsaiState===0&&frac<=.2&&p.dead<=0&&bo.diveState===0){
    bo.giantBonsaiState=1;bo.giantBonsaiT=.95;
-   bo.atkT=Math.max(bo.atkT,1.35);bo.diveT=Math.max(bo.diveT,1.7);
-   bo.summonT=Math.max(bo.summonT,1.7);
+   bo.atkT=Math.max(bo.atkT,1.75);bo.diveT=Math.max(bo.diveT,2.1);
+   bo.summonT=Math.max(bo.summonT,2.1);
    bo.shoutT=.75;SFX.shout();G.shake=12;
-   floater(bo.x,bo.y-bo.r-24,"コラー！！超巨大盆栽！","#ff5252");
+   floater(bo.x,bo.y-bo.r-54,"コラー！！超巨大盆栽！","#ff5252");
    burst(bo.x,bo.y-bo.r,"#57b25e",26,240);
   }else if(bo.giantBonsaiState===1){
    bo.giantBonsaiT-=dt;
