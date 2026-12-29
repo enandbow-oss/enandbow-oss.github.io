@@ -135,6 +135,52 @@
   #endingBtns .pillbtn{position:static;min-height:44px;padding:8px 20px;font-size:15px}
   .score-big{font-size:34px;font-weight:800;color:#e06a1b;margin:6px 0 2px}
   .rank{font-size:17px;font-weight:800;color:#2b6ea3;margin:0 0 14px}
+  /* クリア特典の案内（タイトル）と、店頭で見せるスクショ画面 */
+  .benefit-note{
+    margin:8px 0 10px;padding:9px 12px;border-radius:16px;
+    background:#fff1d6;border:2px dashed #f0a24a;color:#7a4310;
+    font-size:13.5px;line-height:1.55;font-weight:800;
+  }
+  .benefit-note strong{color:#c25e0d}
+  .end-note{margin:10px 0 0;color:#7a4310;font-size:13px;line-height:1.6;font-weight:800}
+  .reward-panel{width:min(430px,94%)}
+  .reward-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .reward-kicker{
+    display:inline-block;padding:4px 13px;border-radius:999px;
+    background:#2b6ea3;color:#fff;font-size:13px;font-weight:800;letter-spacing:.08em;
+  }
+  .reward-stamp{
+    flex:none;width:58px;height:58px;border-radius:50%;
+    border:3px double #d94f30;color:#d94f30;transform:rotate(10deg);
+    display:flex;align-items:center;justify-content:center;
+    font-size:14px;font-weight:800;line-height:1.15;background:rgba(255,255,255,.55);
+  }
+  .reward-title{
+    margin:8px 0 2px;color:#e06a1b;font-weight:800;line-height:1.3;
+    font-size:clamp(24px,6.6vw,32px);
+  }
+  .reward-shop{margin:0;color:#2b6ea3;font-size:15px;font-weight:800}
+  .reward-shot{
+    margin:13px 0 0;padding:11px 12px;border-radius:16px;
+    background:#fff1d6;border:2px dashed #f0a24a;color:#7a4310;
+    font-size:16.5px;line-height:1.55;font-weight:800;
+  }
+  .reward-facts{margin:13px 0 0;text-align:left}
+  .reward-facts div{
+    display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+    padding:7px 2px;border-bottom:1.5px dotted #e8c9a0;
+  }
+  .reward-facts dt{flex:none;color:#7a6a58;font-size:13px;font-weight:800}
+  .reward-facts dd{margin:0;color:#3d2c1c;font-size:16.5px;font-weight:800;text-align:right}
+  .reward-facts dd.score{color:#e06a1b;font-size:23px}
+  .reward-terms{
+    list-style:none;margin:13px 0 2px;padding:0;
+    display:grid;grid-template-columns:1fr 1fr;gap:7px;
+  }
+  .reward-terms li{
+    padding:7px 6px;border-radius:12px;background:#e8f5fc;
+    color:#1d5a85;font-size:13.5px;font-weight:800;line-height:1.35;
+  }
   @media (max-height:840px){
     .panel{padding:12px 14px 10px}
     .panel-foot{padding-top:8px}
@@ -147,6 +193,25 @@
     .bells{margin-bottom:9px;font-size:11.5px;gap:4px 7px}
     .bigbtn{font-size:20px;padding:10px 40px;min-height:48px}
     .howto{margin-top:7px;font-size:11px;line-height:1.45}
+    /* 特典画面はスクショ1枚に全部入るよう、スマホでもスクロールさせない */
+    .reward-stamp{width:48px;height:48px;font-size:12px}
+    .reward-title{margin-top:5px;font-size:clamp(22px,6.2vw,28px)}
+    .reward-shop{font-size:14px}
+    .reward-shot{margin-top:9px;padding:8px 10px;font-size:15px}
+    .reward-facts{margin-top:9px}
+    .reward-facts div{padding:5px 2px}
+    .reward-facts dd{font-size:15px;line-height:1.35}
+    .reward-facts dd.score{font-size:20px}
+    .reward-terms{margin-top:9px;gap:6px}
+    .reward-terms li{padding:5px 4px;font-size:12.5px}
+  }
+  @media (max-height:700px){
+    .reward-stamp{width:42px;height:42px;font-size:11px}
+    .reward-title{font-size:21px}
+    .reward-shot{font-size:14px;padding:7px 9px}
+    .reward-facts dd{font-size:14px}
+    .reward-facts dd.score{font-size:18px}
+    .reward-terms li{font-size:12px;padding:4px}
   }
 </style>
 </head>
@@ -285,6 +350,7 @@ function newGame(){
   mode:"title",paused:false,time:0,scroll:0,shake:0,flash:0,
   score:0,stage:0,stageTime:0,spawnT:1.2,cloudT:2.5,pattern:0,
   bossWarn:0,boss:null,clearT:0,introT:0,roboBannerT:0,ending:null,catHerd:null,
+  clearAt:null,endingWatched:false,rewardShown:false, /* クリア特典：最終ボス撃破日時と、ロールを最後まで見たか */
   lives:3,bombs:3,
   player:{x:W/2,y:H-130,tilt:0,fireT:0,invuln:0,dead:0,speedLv:1,shotLv:1,weapon:"star",options:0,barrierLv:0,fishAngle:0,fishOrbit:0,fishBreath:0,fishMissileT:0,fishShieldSfxT:0,roboT:0,roboRamT:0,roboSfxT:0},
   bullets:[],ebullets:[],enemies:[],clouds:[],bells:[],parts:[],floaters:[],fireworks:[],inkSplats:[],deco:[],
@@ -1039,6 +1105,7 @@ function showTitle(){
   '<div class="panel"><div class="panel-scroll"><div class="title-lockup">'+
   '<canvas class="title-cat" id="titleCat" width="208" height="176" role="img" aria-label="主人公のてらちゃん"></canvas>'+
   '<h1>茶トラの大冒険</h1></div>'+
+  '<p class="benefit-note">クリア特典：エンディングロールを最後まで見ると、港町珈琲焙煎所の<strong>コーヒーとケーキのセット</strong>がもらえる画面が出るよ（先着10名・2027年3月末まで）</p>'+
   '<p class="desc">雲を撃つとベルが出るよ。撃つたび色が変わるから欲しい色でキャッチ！<br>'+
   '紫＝魚型ミサイル（ゆっくり飛んで当たり判定が大きい）、水色＝餌の缶詰、橙＝花火ミサイル、白＝武器レベルUP（花火ミサイル最大Lv7、缶詰ミサイル最大Lv6、他はLv5）。緑＝バリア（最大Lv3、レベル分だけ被弾を防ぐよ）。<br>'+
   '赤のボムベルは20%の確率で点滅赤ボムベルになるよ。キャッチすると肉球ボム+1に加えて、キジトラ・クロネコ・白猫・三毛猫の群れが画面の下から上へ駆け抜けて、画面上の敵と敵の玉を一掃！ボスは踏み荒らされて大ダメージだよ。<br>'+
@@ -1072,20 +1139,60 @@ function drawTitleCat(){
 function endingRank(){
  return G.score>=60000?"伝説のてらちゃん！":G.score>=40000?"つよい猫":G.score>=20000?"がんばり猫":"のんびり猫";
 }
+function formatClearDate(ts){
+ var d=new Date(ts),wd=["日","月","火","水","木","金","土"][d.getDay()];
+ function pad(n){return (n<10?"0":"")+n;}
+ return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日（"+wd+"）<br>"+
+        pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());
+}
 function showEnd(clear){
  overlay.className="";
+ G.rewardShown=false;
  var rank=endingRank();
  overlay.innerHTML=
   '<div class="panel"><div class="panel-scroll"><h1>'+(clear?"全ステージクリア！":"ゲームオーバー")+"</h1>"+
   '<p class="sub">'+(clear?"苦手なものも妖怪も宇宙人も、ぜんぶやっつけた！<br>てらちゃんは港町へ帰っていった…":"てらちゃんは疲れて丸くなって寝てしまった…")+"</p>"+
   '<div class="score-big">'+G.score.toLocaleString()+" 点</div>"+
-  '<p class="rank">称号：'+rank+"　／　到達："+STAGES[G.stage].place+"</p></div>"+
+  '<p class="rank">称号：'+rank+"　／　到達："+STAGES[G.stage].place+"</p>"+
+  (clear?(G.endingWatched
+    ?'<p class="end-note">クリア特典の画面は、下のボタンからもう一度見られるよ。</p>'
+    :'<p class="end-note">エンディングロールを最後まで見ると、港町珈琲焙煎所のコーヒーとケーキのセットがもらえる特典画面が出るよ（先着10名・2027年3月末まで）。</p>')
+   :"")+"</div>"+
   '<div class="panel-foot"><p class="playcount" id="playCount" style="display:none"></p><button class="bigbtn" id="startBtn" type="button">もう一度あそぶ</button>'+
-  (clear?'<div class="btnrow"><button class="subbtn" id="endingBtn" type="button">エンディングロールを見る</button></div>':"")+
+  (clear?'<div class="btnrow"><button class="subbtn" id="endingBtn" type="button">エンディングロールを見る</button>'+
+         (G.endingWatched?'<button class="subbtn" id="rewardBtn" type="button">特典画面を見る</button>':"")+"</div>":"")+
   '</div></div>';
  showPlayCount();
  document.getElementById("startBtn").addEventListener("click",function(){audio();startGame();});
  if(clear)document.getElementById("endingBtn").addEventListener("click",function(){audio();startEnding();});
+ if(clear&&G.endingWatched)
+  document.getElementById("rewardBtn").addEventListener("click",function(){audio();showReward();});
+}
+/* 店頭で見せる用スクショ画面：エンディングロールを最後まで見た人だけに表示。
+   クリア日時（最終ボスを倒した時刻）とスコアを大きく出し、特典の条件を明記する */
+function showReward(){
+ overlay.className="";
+ G.rewardShown=true;
+ if(!G.clearAt)G.clearAt=Date.now();
+ overlay.innerHTML=
+  '<div class="panel reward-panel"><div class="panel-scroll">'+
+  '<div class="reward-head"><span class="reward-kicker">クリア特典</span>'+
+  '<span class="reward-stamp">全ステージ<br>クリア！</span></div>'+
+  '<p class="reward-title">コーヒーとケーキのセット</p>'+
+  '<p class="reward-shop">港町珈琲焙煎所からプレゼント！</p>'+
+  '<p class="reward-shot">この画面をスクショして<br>港町珈琲焙煎所の店頭で見せてね</p>'+
+  '<dl class="reward-facts">'+
+  '<div><dt>クリア日時</dt><dd>'+formatClearDate(G.clearAt)+"</dd></div>"+
+  '<div><dt>スコア</dt><dd class="score">'+G.score.toLocaleString()+" 点</dd></div>"+
+  '<div><dt>称号</dt><dd>'+endingRank()+"</dd></div></dl>"+
+  '<ul class="reward-terms">'+
+  "<li>先着10名</li><li>2027年3月31日まで</li>"+
+  "<li>お一人様1回限り</li><li>無くなり次第終了</li></ul>"+
+  '</div><div class="panel-foot"><button class="bigbtn" id="startBtn" type="button">もう一度あそぶ</button>'+
+  '<div class="btnrow"><button class="subbtn" id="endingBtn" type="button">エンディングロールをもう一度見る</button></div>'+
+  '</div></div>';
+ document.getElementById("startBtn").addEventListener("click",function(){audio();startGame();});
+ document.getElementById("endingBtn").addEventListener("click",function(){audio();startEnding();});
 }
 
 /* ---------- game flow ---------- */
@@ -2984,6 +3091,7 @@ function updateBoss(dt){
 function bossDown(){
  var bo=G.boss;if(!bo)return;
  G.score+=3000+G.stage*2000;
+ if(G.stage>=STAGES.length-1&&!G.clearAt)G.clearAt=Date.now(); /* クリア日時＝最終ボスを倒した時刻 */
  burst(bo.x,bo.y,"#ffb35c",46,320);burst(bo.x,bo.y,"#ff8fb8",34,250);burst(bo.x,bo.y,"#fff",26,200);
  SFX.bigboom();SFX.nya(.28);G.shake=16;G.flash=.4;
  floater(bo.x,bo.y,bo.name+" をやっつけた！","#ffe27a");
@@ -6051,7 +6159,7 @@ function buildEndingItems(){
 }
 function startEnding(){
  var built=buildEndingItems();
- G.mode="ending";G.paused=false;
+ G.mode="ending";G.paused=false;G.rewardShown=false;
  G.boss=null;G.bossWarn=0;G.ebullets=[];G.enemies=[];G.bullets=[];G.bells=[];G.inkSplats=[];G.catHerd=null;
  G.player.x=W/2;G.player.y=H-170;G.player.dead=0;G.player.invuln=0;G.player.roboT=0;
  G.ending={t:0,scroll:0,total:built.total,items:built.items,fast:false,
@@ -6061,11 +6169,14 @@ function startEnding(){
  endingBtns.style.display="flex";fastBtn.textContent="早送り ▶▶";
  SFX.power();
 }
-function finishEnding(){
+function finishEnding(watched){
  if(G.mode!=="ending")return;
  G.mode="clear";G.ending=null;
  endingBtns.style.display="none";
- showEnd(true);
+ if(watched){ /* 最後まで見たら店頭で見せる特典画面へ。スキップ時は通常のクリア画面 */
+  G.endingWatched=true;
+  showReward();
+ }else showEnd(true);
 }
 function setEndingFast(v){
  if(!G.ending)return;
@@ -6121,7 +6232,7 @@ function updateEnding(dt){
  }
  if(e.scroll>=maxScroll-1){
   e.doneT+=dt;
-  if(e.doneT>4.4){finishEnding();return;}
+  if(e.doneT>4.4){finishEnding(true);return;}
  }
  e.fwT-=dt;
  if(e.fwT<=0){
@@ -6420,6 +6531,12 @@ function drawEnding(){
  if(e.t>3.4&&e.t<11&&!e.fast)
   endText("画面を押している間、早送りできるよ",W/2,H-84,13,"#ffe9c4","center",
           clamp((11-e.t)/2,0,1));
+ /* ロールが終わる直前：このあと特典画面が出ることを先に案内する */
+ if(e.doneT>.3){
+  ctx.fillStyle="rgba(12,18,46,.78)";rr(52,26,W-104,46,23);ctx.fill();
+  ctx.strokeStyle="rgba(255,217,59,.8)";ctx.lineWidth=2;rr(52,26,W-104,46,23);ctx.stroke();
+  endFitText("このあと特典画面が出るよ！スクショの準備をしてね",W/2,50,W-128,15.5,"#ffe27a");
+ }
 }
 
 /* ---------- render ---------- */
@@ -6600,7 +6717,7 @@ document.addEventListener("keydown",function(ev){
  if(ev.code==="KeyP")togglePause();
  if(G.mode==="ending"&&ev.code==="ArrowDown"){setEndingFast(true);ev.preventDefault();}
  if(G.mode==="ending"&&ev.code==="Escape"){finishEnding();}
- if(ev.code==="Enter"&&(G.mode==="title"||G.mode==="over"||G.mode==="clear")){audio();startGame();}
+ if(ev.code==="Enter"&&!G.rewardShown&&(G.mode==="title"||G.mode==="over"||G.mode==="clear")){audio();startGame();}
 });
 document.addEventListener("keyup",function(ev){
  if(KEYMAP[ev.code])G.keys[KEYMAP[ev.code]]=false;
