@@ -62,16 +62,19 @@
   #bombBtn .cnt{font-size:15px}
   #overlay{
     position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;
-    align-items:center;justify-content:center;text-align:center;padding:20px;
+    align-items:center;justify-content:center;text-align:center;padding:10px;
     background:linear-gradient(180deg,rgba(70,160,220,.25),rgba(255,220,180,.35));
   }
   #overlay.hidden{display:none}
   .panel{
     background:rgba(255,253,248,.94);border:3px solid #ffb35c;border-radius:26px;
-    padding:22px 22px 18px;max-width:92%;box-shadow:0 12px 34px rgba(90,50,10,.28);
-    max-height:94%;overflow:hidden;display:flex;flex-direction:column;
+    padding:22px 22px 18px;max-width:96%;box-shadow:0 12px 34px rgba(90,50,10,.28);
+    max-height:100%;overflow:hidden;
+    display:grid;grid-template-rows:minmax(0,1fr) auto;
   }
-  /* 説明文だけスクロールさせ、スタートボタンはパネル下部に常に見えるようにする */
+  /* タイトルは画面いっぱいの高さを使い、特典表示まで切れずに見せる */
+  .title-panel{height:100%;width:min(440px,100%)}
+  /* 説明文だけスクロールさせ、スタートボタンと特典表示はパネル下部に常に見えるようにする */
   .panel-scroll{
     overflow-y:auto;min-height:0;overscroll-behavior:contain;
     -webkit-overflow-scrolling:touch;scrollbar-width:thin;padding-right:2px;
@@ -113,7 +116,7 @@
     box-shadow:0 7px 0 #c25e0d,0 12px 24px rgba(200,110,20,.4);
   }
   .bigbtn:active{transform:translateY(4px);box-shadow:0 3px 0 #c25e0d}
-  .playcount{text-align:center;font-weight:800;color:#b3541e;margin:0 0 8px;font-size:15px}
+  .playcount{text-align:center;font-weight:800;color:#b3541e;margin:0 0 6px;font-size:14px;line-height:1.3}
   .howto{margin:13px 0 0;font-size:12.5px;color:#7a6a58;line-height:1.7;font-weight:700}
   .btnrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
   .subbtn{
@@ -184,18 +187,20 @@
     color:#1d5a85;font-size:13.5px;font-weight:800;line-height:1.35;
   }
   @media (max-height:840px){
-    .panel{padding:12px 14px 10px}
-    .panel-foot{padding-top:8px}
+    .panel{padding:10px 14px 10px;border-radius:22px}
+    .panel-foot{padding-top:7px}
     h1{font-size:clamp(24px,7vw,32px)}
-    .title-cat{width:80px;height:68px}
+    .title-lockup h1{font-size:clamp(21px,6.4vw,28px)}
+    .title-cat{width:68px;height:58px}
     .sub{margin:2px 0 5px;font-size:14px}
-    .desc{font-size:12.5px;line-height:1.45;margin-bottom:7px}
-    .stages{margin-bottom:7px;gap:4px}
-    .stages span{padding:2px 8px;font-size:11.5px}
-    .bells{margin-bottom:9px;font-size:11.5px;gap:4px 7px}
-    .bigbtn{font-size:20px;padding:10px 40px;min-height:48px}
-    .howto{margin-top:7px;font-size:11px;line-height:1.45}
-    .panel-foot .benefit-note{margin-top:8px;padding:7px 10px;font-size:12px;line-height:1.45}
+    .desc{font-size:12px;line-height:1.42;margin-bottom:6px}
+    .stages{margin-bottom:6px;gap:4px}
+    .stages span{padding:2px 8px;font-size:11px}
+    .bells{margin-bottom:7px;font-size:11px;gap:4px 7px}
+    .bigbtn{font-size:19px;padding:8px 38px;min-height:44px}
+    .playcount{font-size:13px;margin-bottom:5px}
+    .howto{margin-top:6px;font-size:10.5px;line-height:1.4}
+    .panel-foot .benefit-note{margin-top:7px;padding:6px 9px;font-size:11.5px;line-height:1.4}
     /* 特典画面はスクショ1枚に全部入るよう、スマホでもスクロールさせない */
     .reward-stamp{width:48px;height:48px;font-size:12px}
     .reward-title{margin-top:5px;font-size:clamp(22px,6.2vw,28px)}
@@ -209,6 +214,12 @@
     .reward-terms li{padding:5px 4px;font-size:12.5px}
   }
   @media (max-height:700px){
+    .panel{padding:8px 12px}
+    .title-cat{width:56px;height:48px}
+    .desc{font-size:11.5px;line-height:1.38}
+    .bigbtn{font-size:18px;padding:7px 34px;min-height:42px}
+    .howto{font-size:10px}
+    .panel-foot .benefit-note{font-size:11px;padding:5px 8px}
     .reward-stamp{width:42px;height:42px;font-size:11px}
     .reward-title{font-size:21px}
     .reward-shot{font-size:14px;padding:7px 9px}
@@ -1105,7 +1116,7 @@ function countPlay(){
 function showTitle(){
  overlay.className="";
  overlay.innerHTML=
-  '<div class="panel"><div class="panel-scroll"><div class="title-lockup">'+
+  '<div class="panel title-panel"><div class="panel-scroll"><div class="title-lockup">'+
   '<canvas class="title-cat" id="titleCat" width="208" height="176" role="img" aria-label="主人公のてらちゃん"></canvas>'+
   '<h1>茶トラの大冒険</h1></div>'+
   '<p class="desc">雲を撃つとベルが出るよ。撃つたび色が変わるから欲しい色でキャッチ！<br>'+
