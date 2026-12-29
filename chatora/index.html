@@ -142,6 +142,8 @@
     font-size:13.5px;line-height:1.55;font-weight:800;
   }
   .benefit-note strong{color:#c25e0d}
+  /* タイトル画面では特典表示を一番下（スタートボタンと操作説明の下）に置く */
+  .panel-foot .benefit-note{margin:10px 0 0}
   .end-note{margin:10px 0 0;color:#7a4310;font-size:13px;line-height:1.6;font-weight:800}
   .reward-panel{width:min(430px,94%)}
   .reward-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -193,6 +195,7 @@
     .bells{margin-bottom:9px;font-size:11.5px;gap:4px 7px}
     .bigbtn{font-size:20px;padding:10px 40px;min-height:48px}
     .howto{margin-top:7px;font-size:11px;line-height:1.45}
+    .panel-foot .benefit-note{margin-top:8px;padding:7px 10px;font-size:12px;line-height:1.45}
     /* 特典画面はスクショ1枚に全部入るよう、スマホでもスクロールさせない */
     .reward-stamp{width:48px;height:48px;font-size:12px}
     .reward-title{margin-top:5px;font-size:clamp(22px,6.2vw,28px)}
@@ -1105,7 +1108,6 @@ function showTitle(){
   '<div class="panel"><div class="panel-scroll"><div class="title-lockup">'+
   '<canvas class="title-cat" id="titleCat" width="208" height="176" role="img" aria-label="主人公のてらちゃん"></canvas>'+
   '<h1>茶トラの大冒険</h1></div>'+
-  '<p class="benefit-note">クリア特典：エンディングロールを最後まで見ると、港町珈琲焙煎所の<strong>コーヒーとケーキのセット</strong>がもらえる画面が出るよ（先着10名・2027年3月末まで）</p>'+
   '<p class="desc">雲を撃つとベルが出るよ。撃つたび色が変わるから欲しい色でキャッチ！<br>'+
   '紫＝魚型ミサイル（ゆっくり飛んで当たり判定が大きい）、水色＝餌の缶詰、橙＝花火ミサイル、白＝武器レベルUP（花火ミサイル最大Lv7、缶詰ミサイル最大Lv6、他はLv5）。緑＝バリア（最大Lv3、レベル分だけ被弾を防ぐよ）。<br>'+
   '赤のボムベルは20%の確率で点滅赤ボムベルになるよ。キャッチすると肉球ボム+1に加えて、キジトラ・クロネコ・白猫・三毛猫の群れが画面の下から上へ駆け抜けて、画面上の敵と敵の玉を一掃！ボスは踏み荒らされて大ダメージだよ。<br>'+
@@ -1121,7 +1123,8 @@ function showTitle(){
   bellLegend()+
   '</div><div class="panel-foot"><p class="playcount" id="playCount" style="display:none"></p><button class="bigbtn" id="startBtn" type="button">スタート！</button>'+
   '<p class="howto">スマホ：ドラッグで移動（ショットは自動）／右下ボタンで肉球ボム<br>'+
-  'パソコン：矢印キー・WASDで移動／スペースでボム</p></div></div>';
+  'パソコン：矢印キー・WASDで移動／スペースでボム</p>'+
+  '<p class="benefit-note">クリア特典：エンディングロールを最後まで見ると、港町珈琲焙煎所の<strong>コーヒーとケーキのセット</strong>がもらえる画面が出るよ（先着10名・2027年3月末まで）</p></div></div>';
  drawTitleCat();
  showPlayCount();
  document.getElementById("startBtn").addEventListener("click",function(){audio();startGame();});
