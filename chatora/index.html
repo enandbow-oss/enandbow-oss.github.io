@@ -70,17 +70,20 @@
     background:rgba(255,253,248,.94);border:3px solid #ffb35c;border-radius:26px;
     padding:22px 22px 18px;max-width:96%;box-shadow:0 12px 34px rgba(90,50,10,.28);
     max-height:100%;overflow:hidden;
-    display:grid;grid-template-rows:minmax(0,1fr) auto;
+    display:flex;flex-direction:column;
   }
   /* タイトルは画面いっぱいの高さを使い、特典表示まで切れずに見せる */
-  .title-panel{height:100%;width:min(440px,100%)}
-  /* 説明文だけスクロールさせ、スタートボタンと特典表示はパネル下部に常に見えるようにする */
+  .title-panel{height:100%;max-height:100%;width:min(440px,100%)}
+  /* 説明文だけスクロールさせ、スタートボタンと特典表示はパネル下部に常に見えるようにする。
+     説明文エリアは残りの高さまで必ず縮み（flex:1 1 auto + min-height:0）、
+     フッター（スタート／操作説明／特典表示）は縮まず最下部に固定される */
   .panel-scroll{
-    overflow-y:auto;min-height:0;overscroll-behavior:contain;
+    flex:1 1 auto;min-height:0;max-height:100%;
+    overflow-y:auto;overscroll-behavior:contain;
     -webkit-overflow-scrolling:touch;scrollbar-width:thin;padding-right:2px;
   }
   .panel-foot{
-    flex:0 0 auto;position:relative;z-index:1;margin-top:2px;padding-top:12px;
+    flex:0 0 auto;position:relative;z-index:1;margin-top:auto;padding-top:12px;
     background:rgba(255,253,248,.97);box-shadow:0 -10px 14px rgba(255,253,248,.9);
   }
   h1{margin:0;font-size:clamp(28px,8.5vw,42px);font-weight:800;color:#e06a1b;letter-spacing:.02em;line-height:1.2}
@@ -186,7 +189,11 @@
     padding:7px 6px;border-radius:12px;background:#e8f5fc;
     color:#1d5a85;font-size:13.5px;font-weight:800;line-height:1.35;
   }
-  @media (max-height:840px){
+  /* 詰め表示は高さだけでなく幅でも効かせる：スマホではゲーム画面の高さが
+     幅×1.5に制限されるうえ、アプリ内ブラウザ（Threads等）では上下バー分だけ
+     実際に見える高さが短くても max-height 判定に掛からないことがあるため */
+  @media (max-height:840px), (max-width:540px){
+    #overlay{padding:7px}
     .panel{padding:10px 14px 10px;border-radius:22px}
     .panel-foot{padding-top:7px}
     h1{font-size:clamp(24px,7vw,32px)}
@@ -198,8 +205,8 @@
     .stages span{padding:2px 8px;font-size:11px}
     .bells{margin-bottom:7px;font-size:11px;gap:4px 7px}
     .bigbtn{font-size:19px;padding:8px 38px;min-height:44px}
-    .playcount{font-size:13px;margin-bottom:5px}
     .howto{margin-top:6px;font-size:10.5px;line-height:1.4}
+    .playcount{font-size:13px;margin-bottom:5px}
     .panel-foot .benefit-note{margin-top:7px;padding:6px 9px;font-size:11.5px;line-height:1.4}
     /* 特典画面はスクショ1枚に全部入るよう、スマホでもスクロールさせない */
     .reward-stamp{width:48px;height:48px;font-size:12px}
@@ -213,19 +220,43 @@
     .reward-terms{margin-top:9px;gap:6px}
     .reward-terms li{padding:5px 4px;font-size:12.5px}
   }
-  @media (max-height:700px){
-    .panel{padding:8px 12px}
-    .title-cat{width:56px;height:48px}
-    .desc{font-size:11.5px;line-height:1.38}
-    .bigbtn{font-size:18px;padding:7px 34px;min-height:42px}
-    .howto{font-size:10px}
-    .panel-foot .benefit-note{font-size:11px;padding:5px 8px}
+  /* 表示高さが短い環境（390×700程度・アプリ内ブラウザ）でも特典表示まで
+     必ず見えるよう、説明文エリアを大きく削って全体を強く詰める */
+  @media (max-height:720px), (max-width:430px){
+    #overlay{padding:5px}
+    .panel{padding:7px 11px 8px;border-radius:20px;border-width:2.5px}
+    .title-panel .panel-scroll{max-height:calc(100% - 150px)}
+    .panel-foot{padding-top:5px}
+    .title-lockup{gap:2px}
+    .title-lockup h1{font-size:23px}
+    .title-cat{width:54px;height:46px}
+    .sub{margin:1px 0 4px;font-size:13px}
+    .desc{font-size:11.5px;line-height:1.36;margin-bottom:5px}
+    .stages{margin-bottom:5px;gap:3px}
+    .stages span{padding:1px 7px;font-size:10.5px}
+    .bells{margin-bottom:5px;font-size:10.5px;gap:3px 6px}
+    .dot{width:13px;height:13px}
+    .bigbtn{font-size:18px;padding:6px 34px;min-height:41px;box-shadow:0 5px 0 #c25e0d,0 9px 18px rgba(200,110,20,.4)}
+    .howto{margin-top:5px;font-size:10.5px;line-height:1.35}
+    .playcount{font-size:12px;margin-bottom:3px;line-height:1.25}
+    .panel-foot .benefit-note{margin-top:6px;padding:5px 8px;font-size:11.5px;line-height:1.35;border-radius:12px}
     .reward-stamp{width:42px;height:42px;font-size:11px}
     .reward-title{font-size:21px}
     .reward-shot{font-size:14px;padding:7px 9px}
     .reward-facts dd{font-size:14px}
     .reward-facts dd.score{font-size:18px}
     .reward-terms li{font-size:12px;padding:4px}
+  }
+  @media (max-height:600px){
+    .panel{padding:6px 10px 7px}
+    .title-panel .panel-scroll{max-height:calc(100% - 138px)}
+    .title-lockup h1{font-size:21px}
+    .title-cat{width:46px;height:39px}
+    .desc{font-size:11px;line-height:1.32}
+    .bigbtn{font-size:17px;padding:5px 30px;min-height:38px}
+    .howto{font-size:10px;line-height:1.3}
+    .playcount{font-size:11.5px;margin-bottom:2px;line-height:1.2}
+    .panel-foot .benefit-note{font-size:11px;padding:4px 7px;line-height:1.3}
   }
 </style>
 </head>
@@ -1133,9 +1164,9 @@ function showTitle(){
   '<div class="stages">'+STAGES.map(function(s,i){return "<span>"+(i+1)+". "+s.place+"</span>";}).join("")+"</div>"+
   bellLegend()+
   '</div><div class="panel-foot"><p class="playcount" id="playCount" style="display:none"></p><button class="bigbtn" id="startBtn" type="button">スタート！</button>'+
-  '<p class="howto">スマホ：ドラッグで移動（ショットは自動）／右下ボタンで肉球ボム<br>'+
+  '<p class="howto">スマホ：ドラッグで移動（ショットは自動）／右下ボタンでボム<br>'+
   'パソコン：矢印キー・WASDで移動／スペースでボム</p>'+
-  '<p class="benefit-note">クリア特典：エンディングロールを最後まで見ると、港町珈琲焙煎所の<strong>コーヒーとケーキのセット</strong>がもらえる画面が出るよ（先着10名・2027年3月末まで）</p></div></div>';
+  '<p class="benefit-note">クリア特典：エンディングを最後まで見ると、港町珈琲焙煎所の<strong>コーヒーとケーキのセット</strong>がもらえる画面が出るよ（先着10名・2027年3月末まで）</p></div></div>';
  drawTitleCat();
  showPlayCount();
  document.getElementById("startBtn").addEventListener("click",function(){audio();startGame();});
