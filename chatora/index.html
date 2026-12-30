@@ -332,7 +332,7 @@ var STAGES=[
 ];
 var BOSS_PHRASE={baseball:"カキーン！",auntie:"少しでも安く！",
  drunk:"酒持ってこい！",yankee:"夜露死苦！！",grandpa:"コラー！わしの盆栽をくらえ！",
- tengu:"山を荒らすな！にゃんこめ！",moonrock:"月の岩でつぶしてやる！",tachikoma:"みーつけたよー！",octoboss:"キュー！！"};
+ tengu:"山を荒らすな！にゃんこめ！",moonrock:"月の岩でつぶしてやる！",tachikoma:"倒しちゃうぞ〜！",octoboss:"キュー！！"};
 var BELL_ORDER=["yellow","blue","white","purple","aqua","orange","pink","green","red"];
 var BELL_INFO={
  yellow:{c:"#ffd93b",label:"500点"},
@@ -401,7 +401,7 @@ function newGame(){
   bossWarn:0,boss:null,clearT:0,introT:0,roboBannerT:0,ending:null,catHerd:null,
   clearAt:null,endingWatched:false,rewardShown:false, /* クリア特典：最終ボス撃破日時と、ロールを最後まで見たか */
   lives:3,bombs:3,
-  player:{x:W/2,y:H-130,tilt:0,fireT:0,invuln:0,dead:0,speedLv:1,shotLv:1,weapon:"star",options:0,barrierLv:0,fishAngle:0,fishOrbit:0,fishBreath:0,fishMissileT:0,fishShieldSfxT:0,roboT:0,roboRamT:0,roboSfxT:0},
+  player:{x:W/2,y:H-130,tilt:0,fireT:0,invuln:0,dead:0,speedLv:1,shotLv:1,weapon:"star",options:0,barrierLv:0,fishAngle:0,fishOrbit:0,fishBreath:0,fishMissileT:0,fishShieldSfxT:0,roboT:0,roboRamT:0,roboSfxT:0,roboFxT:0,roboSparkT:0},
   bullets:[],ebullets:[],enemies:[],clouds:[],bells:[],parts:[],floaters:[],fireworks:[],inkSplats:[],deco:[],
   keys:{},drag:null
  };
@@ -708,8 +708,9 @@ var SFX={
                                                                                /* 月の岩でつぶしてやる！ */
    tachikoma:{base:560,vol:.12,core:2100,fscale:1.25,detune:6,sub:.02,noise:.006,noiseHz:2400,
     warble:.05,warbleHz:22,gap:.008,
-    syl:[["i",1.1,1.25,.16],["u",1.2,1.1,.09,1],["e",1.25,1.35,.11],
-         ["a",1.35,1.45,.12],["o",1.45,1.3,.34]],                            /* みーつけたよー！ */
+    syl:[["a",1.1,1.22,.12,1],["o",1.22,1.32,.12],["i",1.32,1.4,.1],
+         ["a",1.4,1.48,.11],["u",1.48,1.52,.1],["o",1.52,1.58,.12,1],
+         ["o",1.58,1.36,.38]],                                               /* 倒しちゃうぞ〜！（た・お・し・ちゃ・う・ぞ〜） */
     lines:{
      missile:[["i",1.15,1.25,.1],["a",1.3,1.35,.1],["i",1.35,1.3,.09],["u",1.3,1.35,.1],
               ["i",1.4,1.45,.09],["u",1.45,1.4,.1,1],["o",1.5,1.35,.34]],   /* ミサイルいくよー！ */
@@ -1295,6 +1296,13 @@ function floater(x,y,text,color){G.floaters.push({x:x,y:y,text:text,color:color|
 function burst(x,y,color,n,spd){
  for(var i=0;i<(n||14);i++){var a=rnd(0,Math.PI*2),s=rnd(30,spd||170);
   G.parts.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:0,life:rnd(.3,.7),r:rnd(2,5),color:color});}
+}
+/* きらめき粒子：四つ星の形で、重力に引かれずふわりと漂いながら回る */
+function sparkle(x,y,color,n,spd,life){
+ for(var i=0;i<(n||10);i++){var a=rnd(0,Math.PI*2),s=rnd(24,spd||200);
+  G.parts.push({kind:"spark",x:x+rnd(-8,8),y:y+rnd(-8,8),
+   vx:Math.cos(a)*s,vy:Math.sin(a)*s-rnd(10,60),t:0,
+   life:rnd(.55,1)*(life||.9),r:rnd(5,11),rot:rnd(0,Math.PI),color:color});}
 }
 
 /* ---------- spawning ---------- */
@@ -2285,11 +2293,14 @@ function maybeTransformRobo(){
  var p=G.player;
  if(G.mode!=="playing"||p.dead>0||p.roboT>0||!allMaxed())return false;
  p.roboT=ROBO_TIME;p.roboRamT=0;p.roboSfxT=0;
+ p.roboFxT=1.15;p.roboSparkT=0; /* ピカッと光る変身演出のタイマー */
  p.invuln=Math.max(p.invuln,1);
- G.roboBannerT=2.6;G.flash=.45;G.shake=14;
+ G.roboBannerT=2.6;G.flash=.68;G.shake=14;
  G.ebullets=[];G.inkSplats=[];
  burst(p.x,p.y,"#ff2e7e",34,300);burst(p.x,p.y,"#ffd93b",26,240);
  burst(p.x,p.y,"#4dd8ff",22,210);burst(p.x,p.y,"#ffffff",18,170);
+ sparkle(p.x,p.y,"#ffffff",22,360,1.1);sparkle(p.x,p.y,"#ffd93b",20,300,1.15);
+ sparkle(p.x,p.y,"#8fe8ff",14,250,1);sparkle(p.x,p.y,"#ffb3c8",12,220,1);
  floater(p.x,p.y-66,"猫マックスロボに変身！","#ffd93b");
  SFX.robo();
  return true;
@@ -2384,7 +2395,10 @@ function update(dt){
   if(d.y>H+50){d.y=-50;d.x=rnd(0,W);}
  });
  G.parts=G.parts.filter(function(pt){
-  pt.t+=dt;pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.vy+=260*dt;return pt.t<pt.life;
+  pt.t+=dt;pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;
+  if(pt.kind==="spark"){pt.vx*=Math.max(0,1-2.6*dt);pt.vy=pt.vy*Math.max(0,1-2.6*dt)-34*dt;}
+  else pt.vy+=260*dt;
+  return pt.t<pt.life;
  });
  G.floaters=G.floaters.filter(function(f){f.t+=dt;f.y-=42*dt;return f.t<1.15;});
  if(!G.paused)G.fireworks=G.fireworks.filter(function(fw){
@@ -2469,6 +2483,20 @@ function update(dt){
   rp.roboT-=dt;
   if(rp.roboRamT>0)rp.roboRamT-=dt;
   if(rp.roboSfxT>0)rp.roboSfxT-=dt;
+  if(rp.roboFxT>0)rp.roboFxT=Math.max(0,rp.roboFxT-dt);
+  /* 変身中はきらめきが舞い続ける（変身直後はとくにたくさん） */
+  rp.roboSparkT-=dt;
+  if(rp.roboSparkT<=0&&rp.dead<=0){
+   if(rp.roboFxT>0){
+    sparkle(rp.x+rnd(-46,46),rp.y+rnd(-52,44),
+            ["#ffffff","#ffd93b","#8fe8ff","#ffb3c8"][Math.floor(rnd(0,4))],3,130,.85);
+    rp.roboSparkT=.045;
+   }else{
+    sparkle(rp.x+rnd(-52,52),rp.y+rnd(-48,52),
+            Math.random()<.6?"#ffe27a":"#ffffff",1,46,.8);
+    rp.roboSparkT=.16;
+   }
+  }
   if(rp.roboT<=0){
    rp.roboT=0;rp.invuln=Math.max(rp.invuln,2); /* 解けた直後は少し無敵 */
    burst(rp.x,rp.y,"#ffd93b",24,220);burst(rp.x,rp.y,"#ffffff",14,160);
@@ -3645,6 +3673,66 @@ function drawCat(x,y,s,tilt,mini,suit){ /* suit：宇宙ステージの宇宙服
  }
  ctx.restore();
 }
+/* 四つ星のきらめきを描く（粒子とオーラ共用） */
+function drawSparkShape(x,y,r,rot,color,alpha){
+ ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.globalAlpha=alpha;
+ ctx.fillStyle=color;ctx.beginPath();
+ ctx.moveTo(0,-r);ctx.quadraticCurveTo(r*.16,-r*.16,r,0);
+ ctx.quadraticCurveTo(r*.16,r*.16,0,r);
+ ctx.quadraticCurveTo(-r*.16,r*.16,-r,0);
+ ctx.quadraticCurveTo(-r*.16,-r*.16,0,-r);
+ ctx.closePath();ctx.fill();
+ ctx.fillStyle="rgba(255,255,255,.9)";circ(0,0,r*.22);ctx.fill();
+ ctx.restore();
+}
+/* 猫マックスロボに変身する瞬間のピカッと光る演出：
+   光の放射・光の柱・広がる衝撃波の輪・中心の閃光（自機の後ろの層） */
+function drawRoboTransformFx(x,y){
+ var p=G.player;
+ if(p.roboFxT<=0)return;
+ var prog=1-p.roboFxT/1.15;                 /* 0→1 */
+ var ease=1-Math.pow(1-prog,3);
+ ctx.save();ctx.translate(x,y);
+ ctx.globalCompositeOperation="lighter";
+ /* 光の柱（上下に伸びて、細くなりながら消える） */
+ var pillarW=64*(1-prog*.55)+10;
+ var pg=ctx.createLinearGradient(-pillarW/2,0,pillarW/2,0);
+ pg.addColorStop(0,"rgba(255,220,120,0)");
+ pg.addColorStop(.5,"rgba(255,246,200,"+(.5*(1-prog))+")");
+ pg.addColorStop(1,"rgba(255,220,120,0)");
+ ctx.fillStyle=pg;ctx.fillRect(-pillarW/2,-H,pillarW,H*2);
+ /* 放射する光の筋（回りながら伸びて薄くなる） */
+ var rayCols=["255,217,59","255,255,255","120,225,255","255,150,200"];
+ for(var i=0;i<16;i++){
+  var a=prog*1.5+i*Math.PI/8;
+  var len=(i%2?118:178)*(.35+.65*ease)+Math.sin(G.time*30+i*2.1)*7;
+  var wdt=.055+.03*(1-prog);
+  ctx.fillStyle="rgba("+rayCols[i%4]+","+((1-prog)*.5)+")";
+  ctx.beginPath();
+  ctx.moveTo(Math.cos(a-wdt)*24,Math.sin(a-wdt)*24);
+  ctx.lineTo(Math.cos(a)*len,Math.sin(a)*len);
+  ctx.lineTo(Math.cos(a+wdt)*24,Math.sin(a+wdt)*24);
+  ctx.closePath();ctx.fill();
+ }
+ /* 広がる衝撃波の輪（3重、少しずつ遅れて） */
+ var ringCols=["255,217,59","255,255,255","120,225,255"];
+ for(var k=0;k<3;k++){
+  var rp=clamp(prog*1.3-k*.15,0,1);
+  if(rp<=0)continue;
+  var rr2=36+225*(1-Math.pow(1-rp,3));
+  ctx.strokeStyle="rgba("+ringCols[k]+","+((1-rp)*.85)+")";
+  ctx.lineWidth=7*(1-rp)+1.6;
+  circ(0,0,rr2);ctx.stroke();
+ }
+ /* 中心の閃光 */
+ var coreA=Math.pow(1-prog,1.4),coreR=150-80*prog;
+ var cg=ctx.createRadialGradient(0,0,2,0,0,coreR);
+ cg.addColorStop(0,"rgba(255,255,255,"+(.95*coreA)+")");
+ cg.addColorStop(.35,"rgba(255,233,140,"+(.6*coreA)+")");
+ cg.addColorStop(1,"rgba(255,180,60,0)");
+ ctx.fillStyle=cg;circ(0,0,coreR);ctx.fill();
+ ctx.restore();
+}
 /* 猫マックスロボ：ガンダム風モビルスーツの姿に変身したてらちゃん。
    白い装甲に青い胸部・赤い腰と足・黄色のV字アンテナという
    トリコロールの機体に、茶トラ猫の顔と耳・しっぽ・鈴を合わせた姿。
@@ -3655,8 +3743,13 @@ function drawRoboCat(x,y,tilt){
  var p=G.player;
  var bob=Math.sin(G.time*5)*2.5;
  var punch=p.roboRamT>.26?1.06:1; /* ボスに体当たりした瞬間に少し膨らむ */
+ var fxPop=1; /* 変身の瞬間は小さい姿からポンッと膨らんで現れる */
+ if(p.roboFxT>0){
+  var fpp=Math.min(1,(1-p.roboFxT/1.15)*1.7);
+  fxPop=.42+.58*(1-Math.pow(1-fpp,3))+Math.sin(fpp*Math.PI)*.15;
+ }
  ctx.save();ctx.translate(x,y+bob);ctx.rotate((tilt||0)*.55);
- ctx.scale(punch*ROBO_SCALE,punch*ROBO_SCALE); /* 大きさ70% */
+ ctx.scale(punch*fxPop*ROBO_SCALE,punch*fxPop*ROBO_SCALE); /* 大きさ70% */
  if(p.roboT<3)ctx.globalAlpha=.84+.16*Math.sin(G.time*18); /* 解ける直前は点滅で知らせる */
  function poly(pts,fill,stroke,lw){
   ctx.beginPath();
@@ -3666,13 +3759,29 @@ function drawRoboCat(x,y,tilt){
  }
  var WHITE="#f2f5f8",WHITE2="#d7dee6",LINE="#5a6a7a",BLUE="#2456c8",NAVY="#173a6e",
      RED="#d92b2b",DARKRED="#8f1420",YEL="#ffc400",JOINT="#2b3340";
- /* バリアのオーラ */
+ /* バリアのオーラ：変身中は金色に光り続ける（脈打つグロー＋回る輪＋周回するきらめき） */
  var auraR=70+Math.sin(G.time*6)*3;
+ var auraGlow=ctx.createRadialGradient(0,0,12,0,0,116);
+ var pulse=.3+.09*Math.sin(G.time*7);
+ auraGlow.addColorStop(0,"rgba(255,240,170,"+pulse+")");
+ auraGlow.addColorStop(.55,"rgba(255,200,80,.16)");
+ auraGlow.addColorStop(1,"rgba(255,180,60,0)");
+ ctx.fillStyle=auraGlow;circ(0,0,116);ctx.fill();
  ctx.fillStyle="rgba(255,217,59,.10)";circ(0,0,auraR);ctx.fill();
  ctx.strokeStyle="rgba(255,217,59,.75)";ctx.lineWidth=3;circ(0,0,auraR);ctx.stroke();
  ctx.strokeStyle="rgba(79,206,122,.55)";ctx.lineWidth=2.2;
  ctx.setLineDash([8,10]);ctx.lineDashOffset=-G.time*70;
- circ(0,0,auraR+7);ctx.stroke();ctx.setLineDash([]);
+ circ(0,0,auraR+7);ctx.stroke();
+ ctx.strokeStyle="rgba(120,225,255,.4)";ctx.lineWidth=2;
+ ctx.setLineDash([3,13]);ctx.lineDashOffset=G.time*52;
+ circ(0,0,auraR+16);ctx.stroke();ctx.setLineDash([]);
+ for(var ai=0;ai<8;ai++){
+  var aa=G.time*1.7+ai*Math.PI/4;
+  var ar=88+Math.sin(G.time*3.4+ai*1.9)*7;
+  var tw=.45+.55*Math.abs(Math.sin(G.time*4.6+ai*2.3));
+  drawSparkShape(Math.cos(aa)*ar,Math.sin(aa)*ar*.92,7.5*tw,aa+G.time*2,
+                 ai%2?"#ffe27a":"#ffffff",.85*tw);
+ }
  /* 足裏のジェット噴射（青白い炎） */
  [-23,23].forEach(function(fx,i){
   var fl=18+Math.sin(G.time*26+i*2.4)*5;
@@ -5711,9 +5820,10 @@ function drawTachikomaBoss(bo,s){
  ctx.fillStyle="#fff";rr(-30*s,-10*s,60*s,19*s,9*s);ctx.fill();
  ctx.beginPath();ctx.moveTo(16*s,8*s);ctx.lineTo(26*s,16*s);ctx.lineTo(8*s,9*s);ctx.closePath();ctx.fill();
  ctx.fillStyle=rage?"#c22e1e":"#17548f";
- ctx.font="800 "+(10.4*s)+"px 'M PLUS Rounded 1c',sans-serif";
+ var bubbleText=rage?"あれれー？":"倒しちゃうぞ〜！";
+ ctx.font="800 "+(Math.min(10.4,56/bubbleText.length)*s)+"px 'M PLUS Rounded 1c',sans-serif";
  ctx.textAlign="center";ctx.textBaseline="middle";
- ctx.fillText(rage?"あれれー？":"みーつけた！",0,0);
+ ctx.fillText(bubbleText,0,0);
  ctx.restore();
 }
 /* 目玉レーザーの予告線とビーム */
@@ -7178,7 +7288,7 @@ function startEnding(){
  var built=buildEndingItems();
  G.mode="ending";G.paused=false;G.rewardShown=false;
  G.boss=null;G.bossWarn=0;G.ebullets=[];G.enemies=[];G.bullets=[];G.bells=[];G.inkSplats=[];G.catHerd=null;
- G.player.x=W/2;G.player.y=H-170;G.player.dead=0;G.player.invuln=0;G.player.roboT=0;
+ G.player.x=W/2;G.player.y=H-170;G.player.dead=0;G.player.invuln=0;G.player.roboT=0;G.player.roboFxT=0;
  G.ending={t:0,scroll:0,total:built.total,items:built.items,fast:false,
            note:0,noteT:0,fwT:.5,doneT:0};
  overlay.className="hidden";
@@ -7527,6 +7637,11 @@ function drawEnding(){
  /* 花火と粒子（文字の後ろ） */
  G.fireworks.forEach(drawFirework);
  G.parts.forEach(function(pt){
+  if(pt.kind==="spark"){ /* きらめき粒子は四つ星で、明滅しながら回る */
+   var tw=Math.sin(Math.PI*clamp(pt.t/pt.life,0,1));
+   drawSparkShape(pt.x,pt.y,pt.r*(.4+.6*tw),pt.rot+pt.t*3.2,pt.color,tw);
+   return;
+  }
   ctx.globalAlpha=1-pt.t/pt.life;
   ctx.fillStyle=pt.color;circ(pt.x,pt.y,pt.r);ctx.fill();
  });
@@ -7586,6 +7701,7 @@ function draw(){
   var blink=p.roboT<=0&&p.invuln>0&&Math.floor(G.time*14)%2===0;
   if(!blink){
    if(p.roboT>0){ /* 変身中はおとも魚とバリアがロボに合体した姿 */
+    drawRoboTransformFx(p.x,p.y); /* 変身の瞬間のピカッと光る演出 */
     drawRoboCat(p.x,p.y,p.tilt);
    }else{
    if(p.fishOrbit>0){ /* 回転軌道のガイド（Lv5の収縮に追従） */
@@ -7635,6 +7751,11 @@ function draw(){
  }
  /* particles */
  G.parts.forEach(function(pt){
+  if(pt.kind==="spark"){ /* きらめき粒子は四つ星で、明滅しながら回る */
+   var tw=Math.sin(Math.PI*clamp(pt.t/pt.life,0,1));
+   drawSparkShape(pt.x,pt.y,pt.r*(.4+.6*tw),pt.rot+pt.t*3.2,pt.color,tw);
+   return;
+  }
   ctx.globalAlpha=1-pt.t/pt.life;
   ctx.fillStyle=pt.color;circ(pt.x,pt.y,pt.r);ctx.fill();
  });
