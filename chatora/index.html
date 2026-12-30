@@ -323,7 +323,7 @@ var STAGES=[
   len:46,interval:1.62},
  {name:"最終ステージ",place:"タコ宇宙人の巣",sky:["#0a0618","#1c1038","#3a1c56"],deco:"mars",
   pool:[],bossOnly:true,
-  boss:{type:"octoboss",name:"タコ型宇宙人",hp:1400,r:72,hint:"赤くなったら中央で8本の足が回る！墨にも注意！"},
+  boss:{type:"octoboss",name:"タコ型宇宙人",hp:1400,r:72,hint:"1/2で足が高速回転！1/4で6体に分裂、赤い本物だけ狙え！"},
   len:2.7,interval:1.62}
 ];
 var BOSS_PHRASE={baseball:"カキーン！",auntie:"少しでも安く！",
@@ -1160,7 +1160,7 @@ function showTitle(){
   '武器（ミサイル）・バリアLv3・おとも魚Lv7が全部MAXになると、猫マックスロボに変身！1分間無敵で、体当たりで敵を倒せるよ！<br>'+
   'ボスはキャラごとの武器で襲ってくる（大根・掃除機・盆栽…）。5面のコラーおじいちゃんは、体力が1/5になると超巨大盆栽を投げつけてくるよ。6面は妖怪山！ぬりかべ・大目玉・カラカサ・一反木綿・猫娘たちと、四方を回る天狗が待ってるよ。<br>'+
   '天狗の次は7面・宇宙ステージ！衛星や色々な宇宙人、岩石が飛び交って、ボスは月の岩宇宙人だよ。<br>'+
-  '宇宙ではてらちゃんも宇宙服を着るよ。そして最終ステージはボスだけ！大きな火星を背に、タコ型宇宙人が8本の腕を順番に伸ばして、口から墨を吐いてくる。墨に当たると大きな墨跡でてらちゃんが見えなくなるよ。体力が残り1/5になると赤くなって画面の中央へ移動し、8本の足を画面いっぱいに伸ばしてぐるぐる回転させながら、3方向に墨を吐いてくる！<br>全ステージクリアすると、名シーンとキャラクター紹介のエンディングロールが見られるよ。</p>'+
+  '宇宙ではてらちゃんも宇宙服を着るよ。そして最終ステージはボスだけ！大きな火星を背に、タコ型宇宙人が8本の腕を順番に伸ばして、口から墨を吐いてくる。墨に当たると大きな墨跡でてらちゃんが見えなくなるよ。体力が残り1/2になると赤くなって画面の中央へ移動し、8本の足を画面いっぱいに伸ばして高速回転させながら、3方向に墨を吐いてくる！さらに残り1/4になると6体のミニ宇宙人に分裂して、画面上を飛び回りながら体当たりしてくるよ。ダメージが入るのは赤く点滅する本物だけ！<br>全ステージクリアすると、名シーンとキャラクター紹介のエンディングロールが見られるよ。</p>'+
   '<div class="stages">'+STAGES.map(function(s,i){return "<span>"+(i+1)+". "+s.place+"</span>";}).join("")+"</div>"+
   bellLegend()+
   '</div><div class="panel-foot"><p class="playcount" id="playCount" style="display:none"></p><button class="bigbtn" id="startBtn" type="button">スタート！</button>'+
@@ -1203,12 +1203,14 @@ function showEnd(clear){
     ?'<p class="end-note">クリア特典の画面は、下のボタンからもう一度見られるよ。</p>'
     :'<p class="end-note">エンディングロールを最後まで見ると、港町珈琲焙煎所のコーヒーとケーキのセットがもらえる特典画面が出るよ（先着10名・2027年3月末まで）。</p>')
    :"")+"</div>"+
-  '<div class="panel-foot"><p class="playcount" id="playCount" style="display:none"></p><button class="bigbtn" id="startBtn" type="button">もう一度あそぶ</button>'+
+  '<div class="panel-foot"><p class="playcount" id="playCount" style="display:none"></p><button class="bigbtn" id="startBtn" type="button">'+
+  "もう一度あそぶ"+"</button>"+
   (clear?'<div class="btnrow"><button class="subbtn" id="endingBtn" type="button">エンディングロールを見る</button>'+
          (G.endingWatched?'<button class="subbtn" id="rewardBtn" type="button">特典画面を見る</button>':"")+"</div>":"")+
   '</div></div>';
  showPlayCount();
- document.getElementById("startBtn").addEventListener("click",function(){audio();startGame();});
+ document.getElementById("startBtn").addEventListener("click",function(){
+  audio();startGame();});
  if(clear)document.getElementById("endingBtn").addEventListener("click",function(){audio();startEnding();});
  if(clear&&G.endingWatched)
   document.getElementById("rewardBtn").addEventListener("click",function(){audio();showReward();});
@@ -1356,6 +1358,7 @@ function spawnBoss(){
          angerOrbit:false,orbitBlend:0,orbitFromX:0,orbitFromY:0,spinA:0,
          scatterT:0,scatterN:0,tentT:1.0,inkT:2.4,tentIdx:0,tentacles:null,inkRed:false,
          octoPhase:0,octoPhaseT:0,octoFromX:0,octoFromY:0,octoSpin:0,octoExt:0,
+         split:false,minis:null,realMini:0, /* 最終ボス分裂フェーズ用 */
          shoutT:0,bikeT:1.4,giantHammer:false,giantBonsaiState:0,giantBonsaiT:0};
  if(b.type==="octoboss")initOctoTentacles(G.boss);
  floater(W/2,230,b.name,"#ff6b6b");
@@ -1701,11 +1704,14 @@ function moonrockArmHit(bo,p){
 }
 
 /* ---------- 最終ボス：タコ型宇宙人 ---------- */
-/* 赤化後（体力1/5）：伸びる手の攻撃は無し。画面の中央へ移動し、
-   8本の足を画面いっぱいに伸ばしてぐるぐる回転させながら墨を吐く */
+/* 赤化後（残り体力1/2）：伸びる手の攻撃は無し。画面の中央へ移動し、
+   8本の足を画面いっぱいに伸ばしてぐるぐる回転させながら墨を吐く。
+   残り体力1/4になると6体のミニ宇宙人に分裂し、飛び回りながら
+   体当たりしてくる。ダメージが入るのは赤く点滅する本物だけ */
 var OCTO_CENTER_T=1.4;    /* 中央へ移動して足を伸ばしきるまでの時間（秒） */
 var OCTO_LEG_LEN=470;     /* 足の長さ：中央から画面の隅（約432）より長く、画面いっぱいに届く */
-var OCTO_SPIN_SPEED=.66;  /* 足の回転速度（rad/秒）。当初の.22の3倍でぐるぐる回る */
+var OCTO_SPIN_SPEED=1.32; /* 足の回転速度（rad/秒）。従来の.66の2倍で高速回転 */
+var OCTO_MINI_R=29;       /* 分裂したミニ宇宙人の大きさ（当たり判定の半径） */
 /* 8本の腕の付け根：体の下側の弧に左から1〜8番の順に並ぶ */
 function octoBase(bo,i){
  var a=Math.PI*(.92-.84*i/7);
@@ -1834,7 +1840,7 @@ function updateOctoBoss(bo,p,dt){
 }
 /* 伸びた腕／回転する8本の足・先端の当たり判定 */
 function octoArmHit(bo,p){
- if(!bo.tentacles)return false;
+ if(!bo.tentacles||bo.split)return false; /* 分裂後は足の当たり判定は無い */
  if(bo.octoPhase===1)return false; /* 中央へ移動して足を伸ばしている間は当たり判定なし */
  for(var i=0;i<bo.tentacles.length;i++){
   var tn=bo.tentacles[i];
@@ -1843,6 +1849,164 @@ function octoArmHit(bo,p){
   if(dist2(tn.x,tn.y,p.x,p.y)<27*27)return true;
  }
  return false;
+}
+/* ---------- 最終ボス：分裂フェーズ（残り体力1/4） ---------- */
+/* 6体のミニ宇宙人に分裂する。赤く点滅する1体だけが本物で、
+   ダメージが入るのは本物だけ。他の5体は攻撃してもダメージが入らない
+   （弾は当たって消え、「ニセモノ！」と出る）。本物が倒れたらボス撃破。
+   bo.x/bo.y は本物の位置に合わせ続けるので、HPバーや撃破演出はそのまま使える */
+function octoRealMini(bo){
+ return (bo&&bo.split&&bo.minis)?bo.minis[bo.realMini]:null;
+}
+/* ボスへのダメージはここを通す（分裂中は本物にだけ入る前提で呼ぶ） */
+function damageBoss(bo,dmg,flash){
+ if(!bo||!bo.entered)return;
+ bo.hp-=dmg;bo.flash=flash||.08;
+ var rm=octoRealMini(bo);if(rm)rm.flash=bo.flash;
+ if(bo.hp<=0)bossDown();
+}
+function octoMiniTarget(m){
+ m.tx=rnd(58,W-58);m.ty=rnd(118,H-150);m.t=rnd(1.7,2.9);
+}
+function startOctoSplit(bo){
+ bo.split=true;bo.inkRed=true;bo.octoPhase=3;bo.roared=true;
+ bo.minis=[];bo.realMini=Math.floor(rnd(0,6));
+ for(var i=0;i<6;i++){
+  var a=i/6*Math.PI*2+rnd(-.2,.2);
+  bo.minis.push({i:i,x:bo.x,y:bo.y,r:OCTO_MINI_R,
+   vx:Math.cos(a)*rnd(230,300),vy:Math.sin(a)*rnd(190,260),
+   state:"burst",t:.55,tx:bo.x,ty:bo.y,
+   tackleT:1.25+i*.48+rnd(0,.45), /* 体当たりは少しずつずらして始める */
+   phase:rnd(0,Math.PI*2),flash:0,msgT:0,tilt:0});
+ }
+ G.ebullets=G.ebullets.filter(function(b){return b.kind!=="ink";}); /* 墨は洗い流して仕切り直し */
+ G.player.invuln=Math.max(G.player.invuln,.9); /* 分裂の瞬間に重なっても即死しない */
+ G.shake=14;G.flash=Math.max(G.flash,.22);
+ burst(bo.x,bo.y,"#cfa0ff",34,300);
+ burst(bo.x,bo.y,"#ff5252",24,240);
+ burst(bo.x,bo.y,"#ffffff",16,190);
+ floater(W/2,150,"6体に分裂！赤く点滅する本物だけ狙え！","#ff8a8a");
+ SFX.bossVoice(bo.type);SFX.roar();
+}
+function updateOctoMinis(bo,p,dt){
+ bo.minis.forEach(function(m){
+  if(m.flash>0)m.flash-=dt;
+  if(m.msgT>0)m.msgT-=dt;
+  m.t-=dt;
+  if(m.state==="burst"){ /* 分裂して四方へ飛び散る */
+   m.vx*=Math.max(0,1-dt*2.6);m.vy*=Math.max(0,1-dt*2.6);
+   if(m.t<=0){m.state="wander";octoMiniTarget(m);}
+  }else if(m.state==="wander"){ /* 画面上を飛び回る */
+   var dx=m.tx-m.x,dy=m.ty-m.y,d=Math.hypot(dx,dy)||1;
+   var spd=168+(m.i%3)*26;
+   var k=Math.min(1,dt*2.4);
+   m.vx+=(dx/d*spd-m.vx)*k;
+   m.vy+=(dy/d*spd+Math.sin(G.time*3.4+m.phase)*34-m.vy)*k;
+   if(d<42||m.t<=0)octoMiniTarget(m);
+   if(p.dead<=0){
+    m.tackleT-=dt;
+    if(m.tackleT<=0){m.state="warn";m.t=.45;} /* 予告は「！」と破線の輪で見せる */
+   }
+  }else if(m.state==="warn"){ /* 体当たりの予告：震えながらてらちゃんをねらう */
+   m.vx*=Math.max(0,1-dt*7);m.vy*=Math.max(0,1-dt*7);
+   m.tx=p.x;m.ty=p.y;
+   if(m.t<=0){
+    var ta=Math.atan2(p.y-m.y,p.x-m.x);
+    m.state="dash";m.t=.58;
+    m.vx=Math.cos(ta)*472;m.vy=Math.sin(ta)*472;
+    SFX.throw();
+   }
+  }else if(m.state==="dash"){ /* 体当たり！ */
+   if(Math.random()<dt*36)
+    G.parts.push({x:m.x,y:m.y,vx:-m.vx*.14+rnd(-18,18),vy:-m.vy*.14+rnd(-18,18),
+                  t:0,life:.32,r:rnd(2.2,4),
+                  color:m.i===bo.realMini?"#ff8a70":"#cfa0ff"});
+   if(m.t<=0){m.state="recover";m.t=.7;m.tackleT=rnd(3.4,5.0);}
+  }else{ /* recover：勢いを落として漂う */
+   m.vx*=Math.max(0,1-dt*3.2);m.vy=m.vy*Math.max(0,1-dt*3.2)-26*dt;
+   if(m.t<=0){m.state="wander";octoMiniTarget(m);}
+  }
+  m.x+=m.vx*dt;m.y+=m.vy*dt;
+  /* 画面の外へは出ない（体当たりで端にぶつかったら止まる） */
+  if(m.x<38){m.x=38;if(m.vx<0)m.vx=m.state==="dash"?0:-m.vx*.7;
+   if(m.state==="dash"){m.state="recover";m.t=.7;m.tackleT=rnd(3.4,5.0);}}
+  if(m.x>W-38){m.x=W-38;if(m.vx>0)m.vx=m.state==="dash"?0:-m.vx*.7;
+   if(m.state==="dash"){m.state="recover";m.t=.7;m.tackleT=rnd(3.4,5.0);}}
+  if(m.y<100){m.y=100;if(m.vy<0)m.vy=m.state==="dash"?0:-m.vy*.7;
+   if(m.state==="dash"){m.state="recover";m.t=.7;m.tackleT=rnd(3.4,5.0);}}
+  if(m.y>H-62){m.y=H-62;if(m.vy>0)m.vy=m.state==="dash"?0:-m.vy*.7;
+   if(m.state==="dash"){m.state="recover";m.t=.7;m.tackleT=rnd(3.4,5.0);}}
+  m.tilt=clamp(m.vx/620,-1,1)*.38;
+ });
+ /* 重なり過ぎないよう、少しだけ押し合う（本物を見分けやすくする） */
+ for(var i=0;i<bo.minis.length;i++)for(var j=i+1;j<bo.minis.length;j++){
+  var a=bo.minis[i],b=bo.minis[j];
+  var dx2=b.x-a.x,dy2=b.y-a.y,d2=Math.hypot(dx2,dy2);
+  if(d2>0&&d2<60){
+   var push=(60-d2)/2*.55,ux=dx2/d2,uy=dy2/d2;
+   a.x=clamp(a.x-ux*push,38,W-38);a.y=clamp(a.y-uy*push,100,H-62);
+   b.x=clamp(b.x+ux*push,38,W-38);b.y=clamp(b.y+uy*push,100,H-62);
+  }
+ }
+ var rm=octoRealMini(bo);
+ if(rm){bo.x=rm.x;bo.y=rm.y;}
+}
+/* 自機の弾がボスに当たったか。戻り値：null＝当たっていない、
+   false＝弾は消える、true＝反射して飛び続ける（魚型ミサイルLv5）。
+   分裂中は6体それぞれに当たり判定があり、ニセモノに当たっても
+   ダメージは入らない（缶詰・花火の範囲攻撃が本物に届けば入る） */
+function hitBossWithBullet(b,bo){
+ if(!bo||!bo.entered||(b.hitSet&&b.hitSet.indexOf(bo)>=0))return null;
+ if(bo.split&&bo.minis){
+  var hitMini=null,hitD=1e12;
+  bo.minis.forEach(function(m){
+   var rr2=m.r+b.r*.8,d=dist2(b.x,b.y,m.x,m.y);
+   if(d<rr2*rr2&&d<hitD){hitD=d;hitMini=m;}
+  });
+  if(!hitMini)return null;
+  if(hitMini.i!==bo.realMini){ /* ニセモノ：ダメージは入らない */
+   hitMini.flash=.09;
+   burst(hitMini.x,hitMini.y,"#cfa0ff",7,130);
+   burst(hitMini.x,hitMini.y,"#8a7a9e",5,90);
+   if(hitMini.msgT<=0){
+    floater(hitMini.x,hitMini.y-hitMini.r-14,"ニセモノ！","#cfa0ff");
+    hitMini.msgT=1.4;
+   }
+   if(b.kind==="can")explodeCan(b);
+   else if(b.kind==="paw")explodeFirework(b,null);
+   else SFX.hit();
+   return false;
+  }
+  /* 本物に命中 */
+  if(b.kind==="can")explodeCan(b);
+  else if(b.kind==="paw"){damageBoss(bo,b.dmg,.06);explodeFirework(b,bo);}
+  else{
+   damageBoss(bo,b.dmg,.06);SFX.hit();
+   if(b.kind==="fishshot"&&b.turns>0){b.hitSet.push(bo);return turnFishShot(b);}
+  }
+  return false;
+ }
+ if(dist2(b.x,b.y,bo.x,bo.y)>=(bo.r+b.r*.8)*(bo.r+b.r*.8))return null;
+ if(b.kind==="can")explodeCan(b);
+ else if(b.kind==="paw"){damageBoss(bo,b.dmg,.06);explodeFirework(b,bo);}
+ else{
+  damageBoss(bo,b.dmg,.06);SFX.hit();
+  if(b.kind==="fishshot"&&b.turns>0){b.hitSet.push(bo);return turnFishShot(b);}
+ }
+ return false;
+}
+/* 缶詰が割れて中身が飛び散る範囲攻撃。分裂中は本物に届いたときだけダメージ */
+function explodeCan(b){
+ burst(b.x,b.y,"#c9d1d8",12,190);burst(b.x,b.y,"#2fd4c4",10,170);burst(b.x,b.y,"#ffb35c",10,150);
+ SFX.clang();
+ G.enemies.forEach(function(e){
+  if(!e.dead&&dist2(b.x,b.y,e.x,e.y)<(b.aoe+e.r)*(b.aoe+e.r))damageEnemy(e,b.dmg);
+ });
+ var bo=G.boss;
+ if(bo&&bo.entered){
+  var tgt=octoRealMini(bo)||bo;
+  if(dist2(b.x,b.y,tgt.x,tgt.y)<(b.aoe+tgt.r)*(b.aoe+tgt.r))damageBoss(bo,b.dmg,.08);
+ }
 }
 function damageEnemy(e,dmg){
  e.hp-=dmg;e.flash=.08;
@@ -1889,8 +2053,8 @@ function useBomb(){
  G.flash=.35;G.shake=10;SFX.bomb();
  G.score+=G.ebullets.length*10;G.ebullets=[];G.inkSplats=[]; /* ボムで墨も洗い流す */
  G.enemies.slice().forEach(function(e){damageEnemy(e,10);});
- if(G.boss&&G.boss.entered){G.boss.hp-=45;G.boss.flash=.15;burst(G.boss.x,G.boss.y,"#ff8fb8",26,260);
-  if(G.boss.hp<=0)bossDown();}
+ if(G.boss&&G.boss.entered){burst(G.boss.x,G.boss.y,"#ff8fb8",26,260);
+  damageBoss(G.boss,45,.15);}
  floater(G.player.x,G.player.y-70,"肉球ボム！","#ffb3c8");
 }
 /* 点滅赤ボムベル：キジトラ・クロネコ・白猫・三毛猫の群れが
@@ -1970,13 +2134,12 @@ function updateCatHerd(dt){
   if(bo&&!herd.bossHit&&bo.y>-34&&
      (frontY<bo.y||herdTouches(bo.x,bo.y,bo.r*.85))){
    herd.bossHit=true;
-   bo.hp-=HERD_BOSS_DMG;bo.flash=.18;
    G.shake=Math.max(G.shake,10);G.flash=Math.max(G.flash,.14);
    burst(bo.x,bo.y,"#ffb3c8",26,270);
    burst(bo.x,bo.y,"#ffffff",16,200);
-   floater(bo.x,Math.max(40,bo.y-bo.r-18),"猫の群れに踏まれた！","#ffb3c8");
+   floater(bo.x,Math.max(40,bo.y-(bo.split?OCTO_MINI_R:bo.r)-18),"猫の群れに踏まれた！","#ffb3c8");
    SFX.ram();
-   if(bo.hp<=0)bossDown();
+   damageBoss(bo,HERD_BOSS_DMG,.18);
   }
  }
  herd.cats=herd.cats.filter(function(c){return c.y>-84;});
@@ -2121,10 +2284,10 @@ function update(dt){
    });
    var bo=G.boss;
    if(bo&&bo.entered&&fw.hitSet.indexOf(bo)<0){
-    var bhr=fw.curR+bo.r*.55;
-    if(dist2(fw.x,fw.y,bo.x,bo.y)<bhr*bhr){
-     fw.hitSet.push(bo);bo.hp-=fw.dmg;bo.flash=.08;
-     if(bo.hp<=0)bossDown();
+    var btgt=octoRealMini(bo)||bo; /* 分裂中は本物に触れたときだけダメージ */
+    var bhr=fw.curR+btgt.r*.55;
+    if(dist2(fw.x,fw.y,btgt.x,btgt.y)<bhr*bhr){
+     fw.hitSet.push(bo);damageBoss(bo,fw.dmg,.08);
     }
    }
   }
@@ -2189,7 +2352,9 @@ function update(dt){
   G.clearT-=dt;
   G.player.y-=dt*60;
   if(G.clearT<=0){
-   if(G.stage>=STAGES.length-1){startEnding();}
+   if(G.stage>=STAGES.length-1){
+    startEnding();
+   }
    else startStage(G.stage+1);
   }
   return;
@@ -2248,7 +2413,8 @@ function update(dt){
     if(e.dead)return;var d=dist2(b.x,b.y,e.x,e.y);
     if(d<bd){bd=d;tgt=e;}
    });
-   if(G.boss&&G.boss.entered){var db=dist2(b.x,b.y,G.boss.x,G.boss.y);if(db<bd)tgt=G.boss;}
+   if(G.boss&&G.boss.entered){var bt=octoRealMini(G.boss)||G.boss; /* 分裂中は本物を追う */
+    var db=dist2(b.x,b.y,bt.x,bt.y);if(db<bd)tgt=bt;}
    if(tgt){
     var want=Math.atan2(tgt.y-b.y,tgt.x-b.x),cur=Math.atan2(b.vy,b.vx);
     var diff=want-cur;
@@ -2594,19 +2760,7 @@ function update(dt){
  /* boss */
  if(G.boss)updateBoss(dt);
 
- /* bullet vs enemy / boss */
- function explodeCan(b){ /* 缶詰が割れて中身が飛び散る範囲攻撃 */
-  burst(b.x,b.y,"#c9d1d8",12,190);burst(b.x,b.y,"#2fd4c4",10,170);burst(b.x,b.y,"#ffb35c",10,150);
-  SFX.clang();
-  G.enemies.forEach(function(e){
-   if(!e.dead&&dist2(b.x,b.y,e.x,e.y)<(b.aoe+e.r)*(b.aoe+e.r))damageEnemy(e,b.dmg);
-  });
-  var bo=G.boss;
-  if(bo&&bo.entered&&dist2(b.x,b.y,bo.x,bo.y)<(b.aoe+bo.r)*(b.aoe+bo.r)){
-   bo.hp-=b.dmg;bo.flash=.08;
-   if(bo.hp<=0)bossDown();
-  }
- }
+ /* bullet vs enemy / boss（缶詰の範囲攻撃explodeCanとボス命中hitBossWithBulletは共通関数） */
  G.bullets=G.bullets.filter(function(b){
   for(var i=0;i<G.enemies.length;i++){
    var e=G.enemies[i];
@@ -2621,20 +2775,8 @@ function update(dt){
     return false;
    }
   }
-  var bo=G.boss;
-  if(bo&&bo.entered&&!(b.hitSet&&b.hitSet.indexOf(bo)>=0)&&
-     dist2(b.x,b.y,bo.x,bo.y)<(bo.r+b.r*.8)*(bo.r+b.r*.8)){
-   if(b.kind==="can")explodeCan(b);
-   else if(b.kind==="paw"){
-    bo.hp-=b.dmg;bo.flash=.06;explodeFirework(b,bo);
-    if(bo.hp<=0)bossDown();
-   }
-   else{
-    bo.hp-=b.dmg;bo.flash=.06;SFX.hit();if(bo.hp<=0)bossDown();
-    if(b.kind==="fishshot"&&b.turns>0){b.hitSet.push(bo);return turnFishShot(b);}
-   }
-   return false;
-  }
+  var bh=hitBossWithBullet(b,G.boss); /* 分裂中はニセモノに当たってもダメージ無し */
+  if(bh!==null)return bh;
   return true;
  });
 
@@ -2665,17 +2807,18 @@ function update(dt){
   });
   var rbo=G.boss;
   if(rbo&&rbo.entered&&p.roboRamT<=0){
-   var br=ROBO_RAM_R+rbo.r*.85;
-   var ramHit=dist2(rbo.x,rbo.y,p.x,p.y)<br*br||
+   var rtgt=octoRealMini(rbo)||rbo; /* 分裂中は本物への体当たりだけダメージ */
+   var br=ROBO_RAM_R+rtgt.r*.85;
+   var ramHit=dist2(rtgt.x,rtgt.y,p.x,p.y)<br*br||
     (rbo.type==="moonrock"&&moonrockArmHit(rbo,p))||
     (rbo.type==="octoboss"&&octoArmHit(rbo,p));
    if(ramHit){
-    rbo.hp-=30;rbo.flash=.12;p.roboRamT=.38;
+    p.roboRamT=.38;
     G.shake=Math.max(G.shake,9);G.flash=Math.max(G.flash,.12);
-    burst((p.x+rbo.x)/2,(p.y+rbo.y)/2,"#ff5252",24,280);
-    burst((p.x+rbo.x)/2,(p.y+rbo.y)/2,"#ffd93b",14,200);
+    burst((p.x+rtgt.x)/2,(p.y+rtgt.y)/2,"#ff5252",24,280);
+    burst((p.x+rtgt.x)/2,(p.y+rtgt.y)/2,"#ffd93b",14,200);
     SFX.ram();
-    if(rbo.hp<=0)bossDown();
+    damageBoss(rbo,30,.12);
    }
   }
  }
@@ -2699,7 +2842,11 @@ function update(dt){
    if(dist2(b.x,b.y,p.x,p.y)<hr*hr)hit=true;
   });
   G.enemies.forEach(function(e){if(dist2(e.x,e.y,p.x,p.y)<(e.r*.72+9)*(e.r*.72+9))hit=true;});
-  if(G.boss&&G.boss.entered&&dist2(G.boss.x,G.boss.y,p.x,p.y)<(G.boss.r*.8+9)*(G.boss.r*.8+9))hit=true;
+  if(G.boss&&G.boss.entered&&G.boss.split&&G.boss.minis){
+   /* 分裂中は6体全員の体当たりが当たる（ニセモノも体当たりしてくる） */
+   G.boss.minis.forEach(function(m){
+    if(dist2(m.x,m.y,p.x,p.y)<(m.r*.72+9)*(m.r*.72+9))hit=true;});
+  }else if(G.boss&&G.boss.entered&&dist2(G.boss.x,G.boss.y,p.x,p.y)<(G.boss.r*.8+9)*(G.boss.r*.8+9))hit=true;
   if(G.boss&&G.boss.type==="moonrock"&&G.boss.entered&&moonrockArmHit(G.boss,p))hit=true;
   if(G.boss&&G.boss.type==="octoboss"&&G.boss.entered&&octoArmHit(G.boss,p))hit=true;
   if(hit)playerHit();
@@ -2762,11 +2909,14 @@ function updateBoss(dt){
  }
  if(bo.type==="octoboss"){
   if(bo.mouthT>0)bo.mouthT-=dt;
-  /* 体力が残り1/5になったら赤くなる：伸びる手は無しになり、
+  /* 残り体力1/4になったら6体のミニ宇宙人に分裂する */
+  if(frac<=.25&&!bo.split)startOctoSplit(bo);
+  /* 体力が残り1/2になったら赤くなる：伸びる手は無しになり、
      画面の中央へ移動して8本の足を画面いっぱいに伸ばし、
-     ぐるぐる回転させながら墨を吐いてくる */
-  if(frac<=.2&&!bo.inkRed){
-   bo.inkRed=true;bo.octoPhase=1;bo.octoPhaseT=0;bo.octoExt=0;
+     高速回転させながら墨を吐いてくる */
+  if(!bo.split&&frac<=.5&&!bo.inkRed){
+   bo.inkRed=true;bo.roared=true; /* 赤化の告知が怒りの叫びを兼ねる */
+   bo.octoPhase=1;bo.octoPhaseT=0;bo.octoExt=0;
    bo.octoFromX=bo.x;bo.octoFromY=bo.y;
    bo.octoSpin=-Math.PI/2+Math.PI/8; /* 足が真下を向かない角度から回し始める */
    bo.tentacles.forEach(function(tn){
@@ -2776,7 +2926,8 @@ function updateBoss(dt){
    burst(bo.x,bo.y,"#ff5252",28,250);
    burst(bo.x,bo.y,"#ffb3b3",16,180);
   }
-  updateOctoBoss(bo,p,dt);
+  if(bo.split)updateOctoMinis(bo,p,dt);
+  else updateOctoBoss(bo,p,dt);
  }
  if(bo.type==="grandpa"){
   /* 体力が残り1/5になったら、巨大ハンマーをカーブで投げるようになる。
@@ -4734,7 +4885,8 @@ function drawHumanBoss(bo,s){
   ctx.restore();
  }else if(bo.type==="octoboss"){
   /* タコ型宇宙人：赤くなる前は8本の腕を順番に伸ばし、口から墨を吐く。
-     体力が残り1/5になると真っ赤になり、中央で8本の足を回す */
+     体力が残り1/2になると真っ赤になり、中央で8本の足を高速回転させる。
+     残り1/4で6体に分裂した姿はdrawOctoMiniで描く */
   var red=bo.inkRed;
   var mainC=red?"#e84855":"#a55eea",darkC=red?"#b02a37":"#7a3ac9",
       lightC=red?"#ff8a70":"#cfa0ff",paleC=red?"#ffd9d0":"#e6ccff";
@@ -5027,9 +5179,132 @@ function drawHumanBoss(bo,s){
   ctx.restore();
  }
 }
+/* 分裂したミニ宇宙人：タコ型宇宙人の小型版。
+   本物だけ赤く点滅し、赤い輪で囲まれる。ニセモノは紫のまま。
+   体当たりの予告中は赤い破線の輪と「！」が出る */
+function drawOctoMini(bo,m){
+ var t=G.time,real=m.i===bo.realMini;
+ var blinkOn=Math.floor(t*5)%2===0;
+ var red=real&&blinkOn;
+ var mainC=red?"#ff2e3e":(real?"#c94f7c":"#a55eea"),
+     darkC=red?"#b02a37":(real?"#8e2a4e":"#7a3ac9"),
+     lightC=red?"#ff8a70":(real?"#ff9db8":"#cfa0ff"),
+     paleC=red?"#ffd9d0":"#e6ccff";
+ var s=m.r/24*(red?1.07:1);
+ ctx.save();ctx.translate(m.x,m.y);
+ if(m.state==="dash"){ /* 体当たりのスピード線 */
+  var dsp=Math.hypot(m.vx,m.vy)||1,ux=m.vx/dsp,uy=m.vy/dsp;
+  ctx.strokeStyle=real?"rgba(255,90,90,.75)":"rgba(207,160,255,.65)";
+  ctx.lineWidth=3;ctx.lineCap="round";
+  [-13,0,13].forEach(function(off){
+   ctx.beginPath();
+   ctx.moveTo(-ux*m.r-uy*off,-uy*m.r+ux*off);
+   ctx.lineTo(-ux*(m.r+30)-uy*off,-uy*(m.r+30)+ux*off);
+   ctx.stroke();
+  });
+ }
+ if(real){ /* 本物の印：赤く点滅する輪 */
+  ctx.save();
+  ctx.globalAlpha=blinkOn?.95:.45;
+  ctx.strokeStyle="#ff2e3e";ctx.lineWidth=3.4;
+  ctx.setLineDash([9,7]);ctx.lineDashOffset=-t*70;
+  circ(0,0,m.r+9+Math.sin(t*9)*2.4);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+ }
+ if(m.state==="warn"){ /* 体当たりの予告 */
+  ctx.save();
+  ctx.globalAlpha=.55+Math.abs(Math.sin(t*12))*.45;
+  ctx.strokeStyle="#ff3838";ctx.lineWidth=3;ctx.setLineDash([6,6]);
+  circ(0,0,m.r+13);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle="#ff3838";
+  ctx.font="800 22px 'M PLUS Rounded 1c',sans-serif";
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.lineWidth=4;ctx.strokeStyle="rgba(255,255,255,.9)";
+  ctx.strokeText("！",0,-m.r-24);ctx.fillText("！",0,-m.r-24);
+  ctx.restore();
+ }
+ var shakeX=m.state==="warn"?rnd(-2.2,2.2):0;
+ ctx.translate(shakeX,0);ctx.rotate(m.tilt||0);
+ if(m.flash>0)ctx.globalAlpha=.55;
+ /* 小さな触手 */
+ for(var ti=0;ti<5;ti++){
+  var tx=(ti-2)*7.6,wob=Math.sin(t*8+m.phase+ti*1.3)*4;
+  ctx.strokeStyle=darkC;ctx.lineWidth=6.2*s;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(tx*s,11*s);
+  ctx.quadraticCurveTo((tx+wob)*s,21*s,(tx+wob*1.5)*s,(28-Math.abs(ti-2)*2.2)*s);
+  ctx.stroke();
+  ctx.strokeStyle=mainC;ctx.lineWidth=3.8*s;
+  ctx.beginPath();ctx.moveTo(tx*s,11*s);
+  ctx.quadraticCurveTo((tx+wob)*s,21*s,(tx+wob*1.5)*s,(28-Math.abs(ti-2)*2.2)*s);
+  ctx.stroke();
+  ctx.fillStyle=paleC;
+  circ((tx+wob*1.5)*s,(28-Math.abs(ti-2)*2.2)*s,2.2*s);ctx.fill();
+ }
+ /* 触角（先に星） */
+ [-1,1].forEach(function(d){
+  ctx.strokeStyle=darkC;ctx.lineWidth=2.8*s;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(d*7*s,-18*s);
+  ctx.quadraticCurveTo(d*13*s,-26*s,d*15*s,-22*s+Math.sin(t*6+m.phase+d)*2*s);
+  ctx.stroke();
+  ctx.fillStyle="#ffe94d";
+  circ(d*15*s,-23*s+Math.sin(t*6+m.phase+d)*2*s,3.2*s);ctx.fill();
+ });
+ /* ドーム頭 */
+ ctx.fillStyle=mainC;
+ ctx.beginPath();ctx.moveTo(-19*s,12*s);
+ ctx.quadraticCurveTo(-21*s,-17*s,0,-22*s);
+ ctx.quadraticCurveTo(21*s,-17*s,19*s,12*s);
+ ctx.quadraticCurveTo(14*s,16*s,9*s,13*s);
+ ctx.quadraticCurveTo(4.5*s,16.5*s,0,13.4*s);
+ ctx.quadraticCurveTo(-4.5*s,16.5*s,-9*s,13*s);
+ ctx.quadraticCurveTo(-14*s,16*s,-19*s,12*s);
+ ctx.closePath();ctx.fill();
+ ctx.strokeStyle=darkC;ctx.lineWidth=2.4*s;ctx.stroke();
+ ctx.fillStyle=lightC;ell(-7*s,-11*s,8*s,10*s,-.4);ctx.fill();
+ ctx.fillStyle=red?"rgba(255,210,190,.85)":"rgba(255,143,184,.8)";
+ circ(-12.6*s,-3*s,3*s);ctx.fill();circ(13*s,-6*s,2.6*s);ctx.fill();
+ circ(9.4*s,6.4*s,2.2*s);ctx.fill();
+ /* 三つ目 */
+ var lookX=clamp((G.player.x-m.x)/200,-1,1)*1.8;
+ [[-8,-7.4,5.6],[8,-7.4,5.6],[0,-14.6,3.4]].forEach(function(pt){
+  if(red){ctx.fillStyle="rgba(255,50,50,.35)";circ(pt[0]*s,pt[1]*s,(pt[2]+2)*s);ctx.fill();}
+  ctx.fillStyle="#fff";circ(pt[0]*s,pt[1]*s,pt[2]*s);ctx.fill();
+  ctx.strokeStyle=darkC;ctx.lineWidth=1.7*s;ctx.stroke();
+  ctx.fillStyle=red?"#c21030":"#3a2a6e";
+  circ((pt[0]+lookX)*s,(pt[1]+1.1)*s,pt[2]*.52*s);ctx.fill();
+  ctx.fillStyle=red?"#ff8a70":"#00c8ff";
+  circ((pt[0]+lookX)*s,(pt[1]+1.1)*s,pt[2]*.27*s);ctx.fill();
+  ctx.fillStyle="#fff";circ((pt[0]+lookX-1.1)*s,(pt[1]-1)*s,1.05*s);ctx.fill();
+ });
+ ctx.strokeStyle=darkC;ctx.lineWidth=3*s;ctx.lineCap="round";
+ ctx.beginPath();ctx.moveTo(-13.6*s,-13*s);ctx.lineTo(-3.4*s,-10.2*s);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(13.6*s,-13*s);ctx.lineTo(3.4*s,-10.2*s);ctx.stroke();
+ /* ほっぺ */
+ ctx.fillStyle=red?"rgba(255,120,90,.8)":"rgba(255,150,190,.65)";
+ ell(-13*s,1.6*s,3.8*s,2.5*s);ctx.fill();ell(13*s,1.6*s,3.8*s,2.5*s);ctx.fill();
+ /* 口：体当たりのとき大きく開く */
+ var open=(m.state==="warn"||m.state==="dash")?1:0;
+ ctx.fillStyle="#2a1245";
+ ell(0,(6+open*1.2)*s,(4+open*2.2)*s,(3.4+open*3.6)*s);ctx.fill();
+ ctx.strokeStyle=darkC;ctx.lineWidth=1.9*s;ctx.stroke();
+ if(open){ /* 牙 */
+  ctx.fillStyle="#fff";
+  ctx.beginPath();ctx.moveTo(-4*s,3.6*s);ctx.lineTo(-1.6*s,3.6*s);
+  ctx.lineTo(-2.9*s,7.6*s);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(4*s,3.6*s);ctx.lineTo(1.6*s,3.6*s);
+  ctx.lineTo(2.9*s,7.6*s);ctx.closePath();ctx.fill();
+ }
+ ctx.restore();
+}
 function drawBoss(bo){
+ if(bo.split&&bo.minis){ /* 分裂中は6体のミニ宇宙人を描く（本物は一番上） */
+  bo.minis.forEach(function(m){if(m.i!==bo.realMini)drawOctoMini(bo,m);});
+  drawOctoMini(bo,bo.minis[bo.realMini]);
+  return;
+ }
  var s=bo.r/24,frac=bo.hp/bo.maxhp;
- var rage=bo.type==="octoboss"?(frac<=.2?2:(frac<.5?1:0)):(frac<.25?2:(frac<.5?1:0));
+ var rage=bo.type==="octoboss"?(frac<=.25?2:(frac<=.5?1:0)):(frac<.25?2:(frac<.5?1:0));
  ctx.save();ctx.translate(bo.x,bo.y);
  /* 暗黒オーラ：回転するトゲと赤い光 */
  var pulse=1+Math.sin(G.time*(5+rage*3))*.05;
@@ -6061,7 +6336,7 @@ function drawHUD(){
   ctx.fillStyle="rgba(15,40,65,.6)";rr(60,68,bw,30,15);ctx.fill();
   ctx.fillStyle="#fff";ctx.textAlign="center";
   ctx.font="800 13px 'M PLUS Rounded 1c',sans-serif";
-  ctx.fillText(bo.name,W/2,79);
+  ctx.fillText(bo.split?bo.name+"（分裂中！赤い本物を狙え）":bo.name,W/2,79);
   ctx.fillStyle="rgba(255,255,255,.28)";rr(72,88,bw-24,6,3);ctx.fill();
   ctx.fillStyle=bo.hp<bo.maxhp*.3?"#f5514f":"#ffb35c";
   rr(72,88,(bw-24)*clamp(bo.hp/bo.maxhp,0,1),6,3);ctx.fill();
@@ -6152,7 +6427,7 @@ var BOSS_INFO={
   food:"山菜の天ぷら",hobby:"羽団扇あおぎと山頂で深呼吸"},
  moonrock:{desc:"岩を吐き、両腕を伸ばす月の主",
   food:"月見バーガー",hobby:"石集めとクレーター観察"},
- octoboss:{desc:"赤くなると8本の足を回す最終ボス",
+ octoboss:{desc:"足を高速回転させ、6体に分裂する最終ボス",
   food:"地球のプリン",hobby:"墨絵と腕のストレッチ"}
 };
 var SCENE_CAPTIONS=[
@@ -6163,7 +6438,7 @@ var SCENE_CAPTIONS=[
  "巨大ハンマーと超巨大盆栽、星空で受け止めた",
  "天狗が四方を回る妖怪山を越えた",
  "宇宙服を着て、月の岩の雨をくぐり抜けた",
- "墨で見えなくなっても、帰る場所を信じていた"
+ "6体に分裂しても、赤い本物を見失わなかった"
 ];
 var STAFF_CREDITS=[
  ["原案・主演","港町珈琲焙煎所"],
@@ -6334,6 +6609,7 @@ function fakeBoss(idx,x,y,r){
   armState:0,armLX:x-r,armLY:y+22,armRX:x+r,armRY:y+22,
   armTXL:x-r,armTYL:y+22,armTXR:x+r,armTYR:y+22,
   angerOrbit:false,spinA:0,inkRed:false,octoPhase:0,octoSpin:0,octoExt:0,
+  split:false,minis:null,realMini:0,
   giantBonsaiState:0,giantBonsaiT:0,tentacles:null};
  if(bo.type==="octoboss")initOctoTentacles(bo);
  return bo;
