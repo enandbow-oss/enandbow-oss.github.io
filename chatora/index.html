@@ -7,17 +7,17 @@
 <link rel="icon" href="data:,">
 <title>茶トラの大冒険</title>
 <meta name="title" content="茶トラの大冒険">
-<meta name="description" content="茶トラのてらちゃんが主人公のシューティングゲーム「茶トラの大冒険」。全8ステージ、スマホで遊べます。">
+<meta name="description" content="茶トラのてらちゃんが主人公のシューティングゲーム「茶トラの大冒険」。全9ステージ、スマホで遊べます。">
 <meta name="application-name" content="茶トラの大冒険">
 <meta name="apple-mobile-web-app-title" content="茶トラの大冒険">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:site_name" content="茶トラの大冒険">
 <meta property="og:title" content="茶トラの大冒険">
-<meta property="og:description" content="茶トラのてらちゃんが主人公のシューティングゲーム「茶トラの大冒険」。全8ステージ、スマホで遊べます。">
+<meta property="og:description" content="茶トラのてらちゃんが主人公のシューティングゲーム「茶トラの大冒険」。全9ステージ、スマホで遊べます。">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="茶トラの大冒険">
-<meta name="twitter:description" content="茶トラのてらちゃんが主人公のシューティングゲーム「茶トラの大冒険」。全8ステージ、スマホで遊べます。">
+<meta name="twitter:description" content="茶トラのてらちゃんが主人公のシューティングゲーム「茶トラの大冒険」。全9ステージ、スマホで遊べます。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
@@ -321,6 +321,10 @@ var STAGES=[
   pool:["alien","satellite","martian","octo","ufo","alien","satellite","rock","meteor","rock","ufo","martian"],
   boss:{type:"moonrock",name:"月の岩宇宙人",hp:1150,r:64,hint:"口から岩を吐き、両腕を伸ばしてくる！体力1/4で高速回転して岩石を撒き散らす！"},
   len:46,interval:1.62},
+ {name:"ステージ8",place:"ロボット宇宙ステーション",sky:["#04101f","#0a2440","#173a5e"],deco:"station",
+  pool:["robot","drone","rocket","minitachi","satellite","robot","drone","ufo","rocket","minitachi","meteor","satellite"],
+  boss:{type:"tachikoma",name:"タチコマ風ロボット",hp:1300,r:66,hint:"足から追尾ミサイル（5ダメージで撃ち落とせる！）・目からレーザー・背中からミニタチコマの雨！"},
+  len:46,interval:1.58},
  {name:"最終ステージ",place:"タコ宇宙人の巣",sky:["#0a0618","#1c1038","#3a1c56"],deco:"mars",
   pool:[],bossOnly:true,
   boss:{type:"octoboss",name:"タコ型宇宙人",hp:1400,r:72,hint:"1/2で足が高速回転！1/4で6体に分裂、赤い本物だけ狙え！"},
@@ -328,7 +332,7 @@ var STAGES=[
 ];
 var BOSS_PHRASE={baseball:"カキーン！",auntie:"少しでも安く！",
  drunk:"酒持ってこい！",yankee:"夜露死苦！！",grandpa:"コラー！わしの盆栽をくらえ！",
- tengu:"山を荒らすな！にゃんこめ！",moonrock:"月の岩でつぶしてやる！",octoboss:"キュー！！"};
+ tengu:"山を荒らすな！にゃんこめ！",moonrock:"月の岩でつぶしてやる！",tachikoma:"みーつけたよー！",octoboss:"キュー！！"};
 var BELL_ORDER=["yellow","blue","white","purple","aqua","orange","pink","green","red"];
 var BELL_INFO={
  yellow:{c:"#ffd93b",label:"500点"},
@@ -513,6 +517,8 @@ var SFX={
  splash:function(){noise(.12,.05);tone(920,.12,"sine",.035,420);},
  ink:function(){noise(.24,.13);tone(340,.3,"sine",.075,85);tone(150,.34,"triangle",.06,60,.03);},
  missile:function(){noise(.18,.05);tone(300,.22,"triangle",.05,760);},
+ laser:function(){tone(1560,.34,"sawtooth",.07,240);tone(2340,.3,"square",.032,360);noise(.3,.05);},
+ charge:function(){tone(660,.5,"sine",.045,1320);tone(1320,.5,"triangle",.02,1980);},
  firework:function(lv){ /* 花火が開く音：ドーン＋パチパチ。レベルが上がるほど大きく */
   if(!AC||!soundOn)return;
   var now=AC.currentTime;
@@ -666,7 +672,7 @@ var SFX={
            [[720,810,.95,2],[1150,1250,.5,3]],.34);  /* ラー！（母音a、長く強く） */
   burst(t+.2,.46,640,.055,"bandpass");            /* しわがれた息 */
  },
- bossVoice:function(type){ /* ボスごとの声：声帯（鋸波）＋母音フォルマントで決め台詞を喋る。
+ bossVoice:function(type,line){ /* ボスごとの声：声帯（鋸波）＋母音フォルマントで決め台詞を喋る。
     音程・速さ・しわがれ・反響・震えをキャラごとに変えて聞き分けられるようにする。
     戻り値は声の長さ（秒）。おじいちゃんは「コラー！」、ヤンキーは叫び＋バイク */
   if(!AC||!soundOn)return 0;
@@ -700,6 +706,18 @@ var SFX={
          ["a",1.18,1.28,.19],["e",1.1,1.0,.15],["u",1.22,1.12,.16,1],["u",1.15,1.3,.17],
          ["i",1.28,1.15,.15],["e",1.12,1.02,.15],["a",1.2,1.32,.18],["u",1.25,.75,.42]]},
                                                                                /* 月の岩でつぶしてやる！ */
+   tachikoma:{base:560,vol:.12,core:2100,fscale:1.25,detune:6,sub:.02,noise:.006,noiseHz:2400,
+    warble:.05,warbleHz:22,gap:.008,
+    syl:[["i",1.1,1.25,.16],["u",1.2,1.1,.09,1],["e",1.25,1.35,.11],
+         ["a",1.35,1.45,.12],["o",1.45,1.3,.34]],                            /* みーつけたよー！ */
+    lines:{
+     missile:[["i",1.15,1.25,.1],["a",1.3,1.35,.1],["i",1.35,1.3,.09],["u",1.3,1.35,.1],
+              ["i",1.4,1.45,.09],["u",1.45,1.4,.1,1],["o",1.5,1.35,.34]],   /* ミサイルいくよー！ */
+     laser:[["e",1.2,1.35,.12],["e",1.35,1.3,.15],["a",1.4,1.45,.1],
+            ["i",1.5,1.6,.15],["u",1.6,1.3,.32]],                            /* レーザービーム！ */
+     rain:[["i",1.15,1.3,.11],["n",1.3,1.35,.1],["a",1.4,1.5,.13],
+           ["i",1.45,1.5,.09],["u",1.5,1.45,.1,1],["o",1.55,1.4,.34]],      /* みんな、いくよー！ */
+     angry:[["a",1.2,1.1,.13],["e",1.15,1.3,.13],["e",1.3,1.6,.36]]}},       /* あれれー？ */
    octoboss:{base:420,vol:.13,core:1800,fscale:.95,detune:18,sub:.04,noise:.01,noiseHz:1400,
     warble:.12,warbleHz:13,echo:.12,echoWet:.25,gap:.01,
     syl:[["i",.85,1.25,.1,1],["u",1.25,1.75,.42],["u",1.75,1.35,.18]]}     /* キュー！！（高く震える鳴き声） */
@@ -777,9 +795,10 @@ var SFX={
    o.stop(t0+dur+.05);o2.stop(t0+dur+.05);sub.stop(t0+dur+.05);
   }
   var cur=t;
-  SPEC.syl.forEach(function(s){syllable(cur,s);cur+=s[3]+(SPEC.gap||.015);});
+  var syl=(line&&SPEC.lines&&SPEC.lines[line])?SPEC.lines[line]:SPEC.syl;
+  syl.forEach(function(s){syllable(cur,s);cur+=s[3]+(SPEC.gap||.015);});
   var total=cur-t;
-  if(SPEC.after){ /* 決め台詞のあとにゲップ／バイクの空ぶかし／バットのキーン */
+  if(SPEC.after&&!line){ /* 決め台詞のあとにゲップ／バイクの空ぶかし／バットのキーン */
    var after=SPEC.after;
    setTimeout(function(){if(soundOn)SFX[after]();},Math.max(0,(total-.05)*1000));
    total+=after==="rev"?1.1:(after==="kakiin"?.85:.55);
@@ -1160,7 +1179,8 @@ function showTitle(){
   '武器（ミサイル）・バリアLv3・おとも魚Lv7が全部MAXになると、猫マックスロボに変身！1分間無敵で、体当たりで敵を倒せるよ！<br>'+
   'ボスはキャラごとの武器で襲ってくる（大根・掃除機・盆栽…）。5面のコラーおじいちゃんは、体力が1/5になると超巨大盆栽を投げつけてくるよ。6面は妖怪山！ぬりかべ・大目玉・カラカサ・一反木綿・猫娘たちと、四方を回る天狗が待ってるよ。<br>'+
   '天狗の次は7面・宇宙ステージ！衛星や色々な宇宙人、岩石が飛び交って、ボスは月の岩宇宙人だよ。<br>'+
-  '宇宙ではてらちゃんも宇宙服を着るよ。そして最終ステージはボスだけ！大きな火星を背に、タコ型宇宙人が8本の腕を順番に伸ばして、口から墨を吐いてくる。墨に当たると大きな墨跡でてらちゃんが見えなくなるよ。体力が残り1/2になると赤くなって画面の中央へ移動し、8本の足を画面いっぱいに伸ばして高速回転させながら、3方向に墨を吐いてくる！さらに残り1/4になると6体のミニ宇宙人に分裂して、画面上を飛び回りながら体当たりしてくるよ。ダメージが入るのは赤く点滅する本物だけ！<br>全ステージクリアすると、名シーンとキャラクター紹介のエンディングロールが見られるよ。</p>'+
+  '宇宙ではてらちゃんも宇宙服を着るよ。8面はロボット宇宙ステーション！宇宙ロボットやロケット、衛星やドローンが飛び交って、ボスは青い多脚ロボット「タチコマ風ロボット」。高くて可愛い声でしゃべりながら、足から追尾ミサイル（5ダメージで撃ち落とせるよ！）、目からレーザービーム（体力が減るほど発射が速くなる！）、背中からはミニタチコマの雨を降らせてくるよ。<br>'+
+  'そして最終ステージはボスだけ！大きな火星を背に、タコ型宇宙人が8本の腕を順番に伸ばして、口から墨を吐いてくる。墨に当たると大きな墨跡でてらちゃんが見えなくなるよ。体力が残り1/2になると赤くなって画面の中央へ移動し、8本の足を画面いっぱいに伸ばして高速回転させながら、3方向に墨を吐いてくる！さらに残り1/4になると6体のミニ宇宙人に分裂して、画面上を飛び回りながら体当たりしてくるよ。ダメージが入るのは赤く点滅する本物だけ！<br>全ステージクリアすると、名シーンとキャラクター紹介のエンディングロールが見られるよ。</p>'+
   '<div class="stages">'+STAGES.map(function(s,i){return "<span>"+(i+1)+". "+s.place+"</span>";}).join("")+"</div>"+
   bellLegend()+
   '</div><div class="panel-foot"><p class="playcount" id="playCount" style="display:none"></p><button class="bigbtn" id="startBtn" type="button">スタート！</button>'+
@@ -1262,7 +1282,7 @@ function startStage(idx){
  G.bullets=[];G.ebullets=[];G.enemies=[];G.clouds=[];G.bells=[];G.fireworks=[];G.inkSplats=[];G.catHerd=null;
  var p=G.player;p.x=W/2;p.y=H-130;p.invuln=1.5;p.dead=0;
  if(idx>0&&AC&&soundOn){ /* 次の章へ：琴のグリッサンドと太鼓（妖怪山は下行、宇宙は高く上行） */
-  var gliss=idx===5?[1047,880,784,659,587,523]:(idx===7?[392,523,659,784,1047,1319]:(idx===6?[659,784,880,1047,1319,1568]:[523,587,659,784,880,1047]));
+  var gliss=idx===5?[1047,880,784,659,587,523]:(idx===8?[392,523,659,784,1047,1319]:(idx===7?[784,880,1047,1319,1568,2093]:(idx===6?[659,784,880,1047,1319,1568]:[523,587,659,784,880,1047])));
   gliss.forEach(function(f,i){koto(f,i*.06,.034);});
   if(idx>=3)hyoshigi(.06,.045,true);
   taiko(.34,.11,idx===5);
@@ -1292,7 +1312,9 @@ var ENEMY={
  satellite:{hp:9,r:27,score:650},alien:{hp:6,r:23,score:550},
  martian:{hp:5,r:22,score:500},octo:{hp:8,r:25,score:600},
  ufo:{hp:12,r:31,score:800},rock:{hp:11,r:30,score:700},
- meteor:{hp:4,r:21,score:450}
+ meteor:{hp:4,r:21,score:450},
+ robot:{hp:8,r:24,score:600},drone:{hp:4,r:19,score:450},
+ rocket:{hp:5,r:21,score:500},minitachi:{hp:6,r:22,score:650}
 };
 function spawnEnemy(type,x,y,opts){
  var d=ENEMY[type],hp=d.hp+(G.stage>=3&&d.hp>3?2:0);
@@ -1312,16 +1334,16 @@ function spawnWave(){
  }else if(pat===1){ /* V formation */
   for(var j=0;j<7;j++){var off=(j-3);spawnEnemy(type,clamp(cx+off*48,34,W-34),-40-Math.abs(off)*42);}
  }else if(pat===2){ /* side sweep, both sides in later stages */
-  var dir=Math.random()<.5?1:-1,t2=G.stage===6?"satellite":(G.stage===5?"ittanmomen":(G.stage>=3?"bat":(G.stage>=1&&Math.random()<.4?"owl":"crow")));
+  var dir=Math.random()<.5?1:-1,t2=G.stage===7?"drone":(G.stage===6?"satellite":(G.stage===5?"ittanmomen":(G.stage>=3?"bat":(G.stage>=1&&Math.random()<.4?"owl":"crow"))));
   for(var k=0;k<6;k++)spawnEnemy(t2,dir>0?-30-k*54:W+30+k*54,rnd(70,200),{dir:dir,side:true});
-  if(G.stage>=2)for(var k2=0;k2<4;k2++)spawnEnemy(G.stage===6?"martian":(G.stage===5?"karakasa":"bee"),dir>0?W+30+k2*48:-30-k2*48,rnd(120,260),{dir:-dir,side:true});
+  if(G.stage>=2)for(var k2=0;k2<4;k2++)spawnEnemy(G.stage===7?"minitachi":(G.stage===6?"martian":(G.stage===5?"karakasa":"bee")),dir>0?W+30+k2*48:-30-k2*48,rnd(120,260),{dir:-dir,side:true});
  }else if(pat===3){ /* tough trio */
-  var tough=["snake","dog","vacuum","spray","cucumber","dryer","shower","thunder","roomba","owl","nailclipper","nurikabe","oomeda","nekomusume","kappa","satellite","ufo","rock","octo"]
+  var tough=["snake","dog","vacuum","spray","cucumber","dryer","shower","thunder","roomba","owl","nailclipper","nurikabe","oomeda","nekomusume","kappa","satellite","ufo","rock","octo","robot","minitachi"]
     .filter(function(t){return st.pool.indexOf(t)>=0;});
   var tt=tough.length?tough[Math.floor(Math.random()*tough.length)]:type;
   spawnEnemy(tt,rnd(70,150),-50);spawnEnemy(tt,rnd(W-150,W-70),-110);spawnEnemy(tt,cx,-180);
  }else if(pat===4){ /* swarm */
-  var sw=G.stage===6?(Math.random()<.5?"alien":"martian"):(G.stage===5?(Math.random()<.5?"chouchin":"karakasa"):(Math.random()<.5?"flea":(st.pool.indexOf("bee")>=0&&Math.random()<.5?"bee":"mouse")));
+  var sw=G.stage===7?(Math.random()<.5?"drone":"minitachi"):(G.stage===6?(Math.random()<.5?"alien":"martian"):(G.stage===5?(Math.random()<.5?"chouchin":"karakasa"):(Math.random()<.5?"flea":(st.pool.indexOf("bee")>=0&&Math.random()<.5?"bee":"mouse"))));
   for(var m=0;m<11;m++)spawnEnemy(sw,rnd(44,W-44),-40-m*36);
  }else if(pat===5){ /* ring formation */
   var rt=pickPool();
@@ -1337,13 +1359,13 @@ function spawnWave(){
   }
   spawnEnemy(type,cx,-60);
  }else{ /* mixed rush: tough center guarded by small ones */
-  var tough2=["dog","vacuum","dryer","thunder","roomba","owl","shower","nurikabe","oomeda","nekomusume","ufo","rock","satellite"]
+  var tough2=["dog","vacuum","dryer","thunder","roomba","owl","shower","nurikabe","oomeda","nekomusume","ufo","rock","satellite","robot"]
     .filter(function(t){return st.pool.indexOf(t)>=0;});
   var center=tough2.length?tough2[Math.floor(Math.random()*tough2.length)]:type;
   spawnEnemy(center,cx,-70);
   for(var gI=0;gI<6;gI++){
    var ga=gI/6*Math.PI*2;
-   spawnEnemy(G.stage===6?(Math.random()<.5?"alien":"martian"):(G.stage===5?(Math.random()<.5?"karakasa":"chouchin"):(Math.random()<.5?"flea":"mouse")),clamp(cx+Math.cos(ga)*78,34,W-34),-70+Math.sin(ga)*58);
+   spawnEnemy(G.stage===7?(Math.random()<.5?"drone":"minitachi"):(G.stage===6?(Math.random()<.5?"alien":"martian"):(G.stage===5?(Math.random()<.5?"karakasa":"chouchin"):(Math.random()<.5?"flea":"mouse"))),clamp(cx+Math.cos(ga)*78,34,W-34),-70+Math.sin(ga)*58);
   }
  }
 }
@@ -1359,7 +1381,9 @@ function spawnBoss(){
          scatterT:0,scatterN:0,tentT:1.0,inkT:2.4,tentIdx:0,tentacles:null,inkRed:false,
          octoPhase:0,octoPhaseT:0,octoFromX:0,octoFromY:0,octoSpin:0,octoExt:0,
          split:false,minis:null,realMini:0, /* 最終ボス分裂フェーズ用 */
-         shoutT:0,bikeT:1.4,giantHammer:false,giantBonsaiState:0,giantBonsaiT:0};
+         shoutT:0,bikeT:1.4,giantHammer:false,giantBonsaiState:0,giantBonsaiT:0,
+         tachiMissileT:2.3,tachiLaserT:3.4,tachiRainT:5.6,laser:null,
+         hatchT:0,eyeGlow:0,missileFlashT:0}; /* タチコマ風ロボット用 */
  if(b.type==="octoboss")initOctoTentacles(G.boss);
  floater(W/2,230,b.name,"#ff6b6b");
  if(BOSS_PHRASE[b.type])floater(W/2,264,BOSS_PHRASE[b.type],"#ffd9e8");
@@ -1602,7 +1626,7 @@ var ITEM_DEF={ball:{r:8,vr:10},daikon:{r:9,vr:15},pot:{r:14,vr:17},tag:{r:8,vr:1
  shoe:{r:12,vr:16},bonsai:{r:13,vr:18},hammer:{r:12,vr:17},leaf:{r:7,vr:10},
  smoke:{r:9,vr:13},wave:{r:9,vr:12},debris:{r:8,vr:11},dust:{r:7,vr:10},
  wind:{r:9,vr:13},feather:{r:8,vr:12},acorn:{r:9,vr:12},
- moonrock:{r:13,vr:17},meteor:{r:10,vr:14},beam:{r:9,vr:13},ink:{r:13,vr:16}};
+ moonrock:{r:13,vr:17},meteor:{r:10,vr:14},beam:{r:9,vr:13},ink:{r:13,vr:16},tmissile:{r:11,vr:15}};
 function itemBullet(x,y,kind,ang,spd,opts){
  var b={kind:kind,x:x,y:y,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,
         r:8,vr:12,color:"#ff5f7a",age:0,rot:rnd(0,6.28),spin:rnd(-6,6),phase:rnd(0,6.28)};
@@ -1951,6 +1975,109 @@ function updateOctoMinis(bo,p,dt){
  var rm=octoRealMini(bo);
  if(rm){bo.x=rm.x;bo.y=rm.y;}
 }
+/* タチコマ風ロボット：青い丸い体に大きな目玉カメラ、4本脚。
+   攻撃は3つ。足に装備した追尾ミサイル（5ダメージで破壊可能）、
+   目からレーザービーム（残り体力が減るほど発射間隔が短く、追尾も速くなる）、
+   背中からミニタチコマの雨。攻撃のたびに高くて可愛い声でしゃべる */
+function tachiEyePos(bo){return {x:bo.x,y:bo.y-bo.r*.14};}
+function damageTachiMissile(b,dmg){
+ if(!b||b.dead)return;
+ b.hp-=dmg;b.flash=.09;
+ if(b.hp<=0){
+  b.dead=true;G.score+=100;
+  floater(b.x,b.y,"+100","#fff");
+  burst(b.x,b.y,"#ffb35c",18,230);burst(b.x,b.y,"#ff5252",12,170);burst(b.x,b.y,"#ffffff",8,120);
+  SFX.boom();
+ }
+}
+function updateTachikoma(bo,p,dt,frac){
+ var amp=W/2-bo.r-22;
+ var laserBusy=bo.laser&&bo.laser.state!=="cool";
+ /* 移動：上空をカサカサ漂う。レーザーの予告・発射中はゆっくりになる */
+ var targetX=W/2+Math.sin(bo.age*.55)*amp*(laserBusy?.3:.62);
+ bo.x+=(targetX-bo.x)*Math.min(1,dt*(laserBusy?1.2:3.2));
+ bo.y=172+Math.sin(bo.age*1.7)*13;
+ bo.tilt=Math.cos(bo.age*.55)*.06;
+ if(bo.hatchT>0)bo.hatchT-=dt;
+ if(bo.missileFlashT>0)bo.missileFlashT-=dt;
+ if(Math.random()<dt*14) /* 足先のスラスターの光 */
+  G.parts.push({x:bo.x+rnd(-58,58),y:bo.y+bo.r*.78,vx:rnd(-14,14),vy:rnd(30,64),
+                t:0,life:.5,r:rnd(1.8,3.4),color:"#7fd4ff"});
+ if(p.dead>0){bo.eyeGlow=Math.max(0,bo.eyeGlow-dt*2);return;}
+ /* (1) 足に装備した追尾ミサイル */
+ bo.tachiMissileT-=dt;
+ if(bo.tachiMissileT<=0){
+  bo.tachiMissileT=2.3+1.3*frac;
+  bo.missileFlashT=.3;
+  var feet=[-1,1];
+  if(frac<.35)feet.push(0); /* 体力が減ると3発同時 */
+  feet.forEach(function(d){
+   var fx=bo.x+d*bo.r*.82,fy=bo.y+bo.r*.72;
+   var ang=Math.PI/2+d*.55;
+   G.ebullets.push(itemBullet(fx,fy,"tmissile",ang,208,
+    {hp:5,flash:0,life:6.5,spin:0}));
+   burst(fx,fy,"#ffb35c",8,130);
+  });
+  floater(bo.x,bo.y-bo.r-16,"ミサイルいくよー！","#aee9ff");
+  SFX.bossVoice("tachikoma","missile");SFX.missile();
+ }
+ /* (2) 目からレーザービーム：残り体力が減るほど発射が速くなる */
+ if(!bo.laser)bo.laser={state:"cool",t:bo.tachiLaserT,ang:Math.PI/2};
+ var L=bo.laser,eye=tachiEyePos(bo);
+ var wantAng=Math.atan2(p.y-eye.y,p.x-eye.x);
+ function trackLaser(rate){
+  var diff=wantAng-L.ang;
+  while(diff>Math.PI)diff-=Math.PI*2;
+  while(diff<-Math.PI)diff+=Math.PI*2;
+  L.ang+=clamp(diff,-rate*dt,rate*dt);
+ }
+ L.t-=dt;
+ if(L.state==="cool"){
+  bo.eyeGlow=Math.max(0,bo.eyeGlow-dt*2.4);
+  L.ang=wantAng;
+  if(L.t<=0){
+   L.state="warn";L.t=.42+.16*frac; /* 体力が減ると予告も短くなる */
+   floater(bo.x,bo.y-bo.r-16,"レーザービーム！","#ffb3c8");
+   SFX.bossVoice("tachikoma","laser");SFX.charge();
+  }
+ }else if(L.state==="warn"){ /* 予告：目が光って、ねらいを合わせる */
+  bo.eyeGlow=Math.min(1,bo.eyeGlow+dt*2.6);
+  trackLaser(1.7);
+  if(L.t<=0){L.state="fire";L.t=.38;SFX.laser();G.shake=Math.max(G.shake,5);}
+ }else if(L.state==="fire"){ /* 発射：体力が減るほど追尾が速い */
+  bo.eyeGlow=1;
+  trackLaser(.55+.95*(1-frac));
+  var ex=eye.x+Math.cos(L.ang)*950,ey=eye.y+Math.sin(L.ang)*950;
+  var halfW=15+6*(1-frac);
+  if(segDist(p.x,p.y,eye.x,eye.y,ex,ey)<halfW+6)playerHit();
+  if(Math.random()<dt*46){ /* ビームの火花 */
+   var bt2=rnd(.15,.95);
+   G.parts.push({x:eye.x+Math.cos(L.ang)*950*bt2+rnd(-8,8),
+                 y:eye.y+Math.sin(L.ang)*950*bt2+rnd(-8,8),
+                 vx:rnd(-60,60),vy:rnd(-60,60),t:0,life:.3,r:rnd(1.8,3.6),
+                 color:Math.random()<.5?"#ff8fb8":"#ffffff"});
+  }
+  if(L.t<=0){L.state="cool";L.t=1.15+2.35*frac;} /* 残り体力が減るほど次の発射が速い */
+ }
+ /* (3) 背中からミニタチコマの雨 */
+ bo.tachiRainT-=dt;
+ if(bo.tachiRainT<=0){
+  bo.tachiRainT=5+2.5*frac;
+  var miniCount=G.enemies.filter(function(e){return e.type==="minitachi"&&!e.dead;}).length;
+  if(miniCount<8){
+   bo.hatchT=.95;
+   var n=frac<.5?6:4;
+   for(var i=0;i<n;i++){
+    var off=(i-(n-1)/2);
+    spawnEnemy("minitachi",bo.x+off*13,bo.y-bo.r*.72,
+     {rain:true,vx:off*rnd(52,78)+rnd(-16,16),vy:rnd(-268,-208)});
+   }
+   floater(bo.x,bo.y-bo.r-16,"みんな、いくよー！","#aee9ff");
+   SFX.bossVoice("tachikoma","rain");
+   burst(bo.x,bo.y-bo.r*.72,"#aee9ff",14,150);
+  }
+ }
+}
 /* 自機の弾がボスに当たったか。戻り値：null＝当たっていない、
    false＝弾は消える、true＝反射して飛び続ける（魚型ミサイルLv5）。
    分裂中は6体それぞれに当たり判定があり、ニセモノに当たっても
@@ -2001,6 +2128,10 @@ function explodeCan(b){
  SFX.clang();
  G.enemies.forEach(function(e){
   if(!e.dead&&dist2(b.x,b.y,e.x,e.y)<(b.aoe+e.r)*(b.aoe+e.r))damageEnemy(e,b.dmg);
+ });
+ G.ebullets.forEach(function(eb){ /* 追尾ミサイルも範囲攻撃で壊せる */
+  if(eb.kind==="tmissile"&&!eb.dead&&dist2(b.x,b.y,eb.x,eb.y)<(b.aoe+eb.r)*(b.aoe+eb.r))
+   damageTachiMissile(eb,b.dmg);
  });
  var bo=G.boss;
  if(bo&&bo.entered){
@@ -2268,7 +2399,10 @@ function update(dt){
     var kept=[];
     G.ebullets.forEach(function(eb){
      var ehr=fw.curR+(eb.vr||eb.r||6)*.6;
-     if(eb.kind!=="bonsai"&&dist2(fw.x,fw.y,eb.x,eb.y)<ehr*ehr){
+     if(eb.kind==="tmissile"&&fw.hitSet.indexOf(eb)<0&&dist2(fw.x,fw.y,eb.x,eb.y)<ehr*ehr){
+      fw.hitSet.push(eb);damageTachiMissile(eb,fw.dmg);
+      if(!eb.dead)kept.push(eb);
+     }else if(eb.kind!=="bonsai"&&eb.kind!=="tmissile"&&dist2(fw.x,fw.y,eb.x,eb.y)<ehr*ehr){
       G.score+=10;
       if(Math.random()<.6)
        G.parts.push({x:eb.x,y:eb.y,vx:rnd(-40,40),vy:rnd(-60,10),t:0,
@@ -2415,6 +2549,11 @@ function update(dt){
    });
    if(G.boss&&G.boss.entered){var bt=octoRealMini(G.boss)||G.boss; /* 分裂中は本物を追う */
     var db=dist2(b.x,b.y,bt.x,bt.y);if(db<bd)tgt=bt;}
+   G.ebullets.forEach(function(eb){ /* 追尾ミサイルも迎撃対象 */
+    if(eb.kind!=="tmissile"||eb.dead)return;
+    var dm=dist2(b.x,b.y,eb.x,eb.y);
+    if(dm<bd){bd=dm;tgt=eb;}
+   });
    if(tgt){
     var want=Math.atan2(tgt.y-b.y,tgt.x-b.x),cur=Math.atan2(b.vy,b.vx);
     var diff=want-cur;
@@ -2465,6 +2604,24 @@ function update(dt){
    b.curveT-=dt;
    var cAng=Math.atan2(b.vy,b.vx)+b.curve*dt,cSpd=Math.hypot(b.vx,b.vy);
    b.vx=Math.cos(cAng)*cSpd;b.vy=Math.sin(cAng)*cSpd;
+  }
+  if(b.kind==="tmissile"){ /* タチコマの追尾ミサイル：てらちゃんを追いかける（5ダメージで破壊可能） */
+   if(b.flash>0)b.flash-=dt;
+   if(p.dead<=0){
+    var wantA=Math.atan2(p.y-b.y,p.x-b.x),curA=Math.atan2(b.vy,b.vx);
+    var diffA=wantA-curA;
+    while(diffA>Math.PI)diffA-=Math.PI*2;
+    while(diffA<-Math.PI)diffA+=Math.PI*2;
+    var turnA=clamp(diffA,-1.55*dt,1.55*dt),mSpd=Math.hypot(b.vx,b.vy);
+    b.vx=Math.cos(curA+turnA)*mSpd;b.vy=Math.sin(curA+turnA)*mSpd;
+   }
+   if(Math.random()<dt*42){ /* 煙と炎の尾 */
+    var mAng=Math.atan2(b.vy,b.vx);
+    G.parts.push({x:b.x-Math.cos(mAng)*16,y:b.y-Math.sin(mAng)*16,
+                  vx:-b.vx*.22+rnd(-16,16),vy:-b.vy*.22+rnd(-16,16),
+                  t:0,life:.42,r:rnd(2.4,4.4),
+                  color:Math.random()<.45?"#ffb35c":"rgba(205,215,228,.85)"});
+   }
   }
   if(b.giant&&Math.random()<dt*42) /* 巨大武器の軌跡 */
    G.parts.push({x:b.x+rnd(-18,18),y:b.y+rnd(-18,18),vx:rnd(-26,26),vy:rnd(-10,44),
@@ -2672,6 +2829,40 @@ function update(dt){
      G.parts.push({x:e.x+rnd(-8,8),y:e.y-18,vx:rnd(-24,24),vy:rnd(-90,-40),
                    t:0,life:.36,r:rnd(2.4,4.4),color:Math.random()<.5?"#ff8c2e":"#ffd93b"});
     break;
+   case "robot": /* 宇宙ロボット：スラスターでふわふわ降りてくる */
+    if(e.y<170)e.y+=58*dt;else if(e.age>8.5)e.y+=80*dt;
+    else e.y+=24*dt;
+    e.x=e.x0+Math.sin(e.age*1.35+e.phase)*64;
+    e.x=clamp(e.x,40,W-40);
+    if(Math.random()<dt*22)
+     G.parts.push({x:e.x+rnd(-10,10),y:e.y+30,vx:rnd(-14,14),vy:rnd(46,86),
+                   t:0,life:.34,r:rnd(2,3.6),color:Math.random()<.5?"#7fd4ff":"#c9e9ff"});
+    break;
+   case "drone": /* 偵察ドローン：横から素早く渡る／ジグザグ降下 */
+    if(e.side){e.x+=e.dir*206*dt;e.y+=(66+Math.sin(e.age*7+e.phase)*36)*dt;}
+    else{e.y+=104*dt;e.x=e.x0+Math.sin(e.age*4.4+e.phase)*82;e.x=clamp(e.x,36,W-36);}
+    break;
+   case "rocket": /* ロケット：炎を噴いてまっすぐ突っ込んでくる（玉は撃たない） */
+    e.y+=176*dt;e.x=e.x0+Math.sin(e.age*2.6+e.phase)*26;
+    e.x=clamp(e.x,34,W-34);
+    if(Math.random()<dt*34)
+     G.parts.push({x:e.x+rnd(-6,6),y:e.y-30,vx:rnd(-20,20),vy:rnd(-120,-70),
+                   t:0,life:.36,r:rnd(2.4,4.6),color:Math.random()<.5?"#ff8c2e":"#ffd93b"});
+    break;
+   case "minitachi": /* ミニタチコマ：カサカサ足を動かして降りてくる。
+      ボスの背中から発射された直後は放物線を描いて飛ぶ */
+    if(e.rain){
+     e.vy+=350*dt;e.x+=e.vx*dt;e.y+=e.vy*dt;
+     if(e.x<34){e.x=34;e.vx=Math.abs(e.vx)*.7;}
+     if(e.x>W-34){e.x=W-34;e.vx=-Math.abs(e.vx)*.7;}
+     if(e.vy>46){e.rain=false;e.x0=e.x;e.age=0;}
+    }else if(e.side){e.x+=e.dir*168*dt;e.y+=58*dt;}
+    else{
+     e.y+=72*dt;
+     e.x=e.x0+Math.sin(e.age*2.9+e.phase)*58+Math.sin(e.age*11+e.phase)*7;
+     e.x=clamp(e.x,38,W-38);
+    }
+    break;
   }
   /* enemy fire */
   if(e.y>10&&e.y<H-160&&e.x>6&&e.x<W-6&&p.dead<=0){
@@ -2750,7 +2941,14 @@ function update(dt){
      for(var ua=-1;ua<=1;ua++)enemyShoot(e,Math.PI/2+ua*.3,bs-30,"#c77dff");
      e.shootT=3.2;
     }
-    else if(e.type==="rock"||e.type==="meteor")e.shootT=2.0; /* 岩石と隕石は体当たりだけ */
+    /* 8面のロボットたち */
+    else if(e.type==="robot"){
+     enemyShoot(e,aimed(e)-.13,bs-16,"#00c8ff");enemyShoot(e,aimed(e)+.13,bs-16,"#00c8ff");
+     e.shootT=3.0;
+    }
+    else if(e.type==="drone"){enemyShoot(e,aimed(e),bs+26,"#ff5c8a");e.shootT=rnd(2.9,3.7);}
+    else if(e.type==="minitachi"){enemyShoot(e,aimed(e),bs-8,"#7fd4ff");e.shootT=rnd(2.7,3.4);}
+    else if(e.type==="rock"||e.type==="meteor"||e.type==="rocket")e.shootT=2.0; /* 岩石・隕石・ロケットは体当たりだけ */
     else e.shootT=1.2;
    }
   }
@@ -2762,6 +2960,19 @@ function update(dt){
 
  /* bullet vs enemy / boss（缶詰の範囲攻撃explodeCanとボス命中hitBossWithBulletは共通関数） */
  G.bullets=G.bullets.filter(function(b){
+  for(var mi=0;mi<G.ebullets.length;mi++){ /* 追尾ミサイルは撃ち落とせる（5ダメージ） */
+   var mb=G.ebullets[mi];
+   if(mb.kind!=="tmissile"||mb.dead)continue;
+   if(dist2(b.x,b.y,mb.x,mb.y)<(mb.r+b.r*.8)*(mb.r+b.r*.8)){
+    if(b.kind==="can")explodeCan(b);
+    else if(b.kind==="paw"){damageTachiMissile(mb,b.dmg);explodeFirework(b,null);}
+    else{
+     damageTachiMissile(mb,b.dmg);SFX.hit();
+     if(b.kind==="fishshot"&&b.turns>0){b.hitSet.push(mb);return turnFishShot(b);}
+    }
+    return false;
+   }
+  }
   for(var i=0;i<G.enemies.length;i++){
    var e=G.enemies[i];
    if(b.hitSet&&b.hitSet.indexOf(e)>=0)continue; /* 反射で曲がった先で同じ敵に二度当たらない */
@@ -2779,6 +2990,7 @@ function update(dt){
   if(bh!==null)return bh;
   return true;
  });
+ G.ebullets=G.ebullets.filter(function(b){return !b.dead;}); /* 撃ち落としたミサイルを片付ける */
 
  /* 猫マックスロボ：体当たりで敵を倒し、触れた敵の玉も消す。
     ボスには短い間隔で大ダメージ（体当たりで倒せる） */
@@ -2873,10 +3085,11 @@ function updateBoss(dt){
  if(bo.shoutT>0)bo.shoutT-=dt;
  if(enraged&&!bo.roared){bo.roared=true;G.shake=11;
   if(bo.type==="grandpa")bo.shoutT=.75;
-  SFX.bossVoice(bo.type); /* 怒っても決め台詞を叫ぶ */
+  SFX.bossVoice(bo.type,bo.type==="tachikoma"?"angry":undefined); /* 怒っても決め台詞を叫ぶ */
   floater(bo.x,bo.y-bo.r-20,
    bo.type==="grandpa"?"コラー！！怒った！！":
-   bo.type==="yankee"?"怒った！！バリバリバリ！！":"怒った！！","#ff5252");}
+   bo.type==="yankee"?"怒った！！バリバリバリ！！":
+   bo.type==="tachikoma"?"あれれー？怒ったよー！":"怒った！！","#ff5252");}
  /* ヤンキーのバイクは止まっていてもアイドリングでブルブル鳴り、排気煙を吐く */
  if(bo.type==="yankee"&&bo.diveState===0&&p.dead<=0){
   bo.bikeT-=dt;
@@ -2929,6 +3142,7 @@ function updateBoss(dt){
   if(bo.split)updateOctoMinis(bo,p,dt);
   else updateOctoBoss(bo,p,dt);
  }
+ if(bo.type==="tachikoma")updateTachikoma(bo,p,dt,frac);
  if(bo.type==="grandpa"){
   /* 体力が残り1/5になったら、巨大ハンマーをカーブで投げるようになる。
      最初の1投は、気づいてすぐ投げてくる */
@@ -2989,7 +3203,7 @@ function updateBoss(dt){
  }
  /* 突進攻撃：予告→ダイブ→戻る */
  bo.diveT-=dt;
- if(bo.type!=="tengu"&&bo.type!=="moonrock"&&bo.type!=="octoboss"&&bo.diveState===0&&bo.diveT<=0&&p.dead<=0&&bo.vacT<=0){
+ if(bo.type!=="tengu"&&bo.type!=="moonrock"&&bo.type!=="octoboss"&&bo.type!=="tachikoma"&&bo.diveState===0&&bo.diveT<=0&&p.dead<=0&&bo.vacT<=0){
   bo.diveState=1;bo.diveT=DIVE.warn;bo.diveX=p.x;bo.repeatLeft=0;
   floater(bo.x,bo.y-bo.r-18,DIVE.text,"#ff9d9d");SFX.warn();
   if(bo.type==="yankee")SFX.rev("blip"); /* 突進前にバイクをひと吹かし */
@@ -3085,6 +3299,8 @@ function updateBoss(dt){
      G.parts.push({x:bo.x+rnd(-46,46),y:bo.y+rnd(18,52),vx:rnd(-16,16),vy:rnd(24,62),
                    t:0,life:.7,r:rnd(2,4.2),color:"#b8bcc8"});
    }
+  }else if(bo.type==="tachikoma"){
+   /* 位置はupdateTachikomaが決める（レーザー中はゆっくりになる） */
   }else{
    bo.x=W/2+Math.sin(bo.age*(frenzy?1.25:(enraged?.95:.62)))*amp;
    bo.y=158+Math.sin(bo.age*1.9)*(frenzy?26:16);
@@ -3095,7 +3311,7 @@ function updateBoss(dt){
  }
  /* 攻撃：ボスごとに武器とパターンが違う */
  bo.atkT-=dt;
- if(bo.atkT<=0&&p.dead<=0&&bo.diveState===0&&bo.vacT<=0&&bo.type!=="octoboss"&&!(bo.type==="moonrock"&&bo.armState>0)){
+ if(bo.atkT<=0&&p.dead<=0&&bo.diveState===0&&bo.vacT<=0&&bo.type!=="octoboss"&&bo.type!=="tachikoma"&&!(bo.type==="moonrock"&&bo.armState>0)){
   var repeating=bo.repeatLeft>0;
   var bs=132+G.stage*13+(frenzy?42:(enraged?24:0));
   var idx=bo.atkIdx%4,base=aimed(bo),i2;
@@ -3266,7 +3482,7 @@ function updateBoss(dt){
   else if(bo.repeatLeft<=0)bo.atkIdx++;
  }
  bo.summonT-=dt;
- if(bo.summonT<=0&&bo.diveState===0&&bo.type!=="octoboss"&&!(bo.type==="moonrock"&&bo.angerOrbit)){
+ if(bo.summonT<=0&&bo.diveState===0&&bo.type!=="octoboss"&&bo.type!=="tachikoma"&&!(bo.type==="moonrock"&&bo.angerOrbit)){
   bo.summonT=enraged?6.5:8;
   var pool=STAGES[G.stage].pool;
   var minion=pool[Math.floor(Math.random()*Math.min(4,pool.length))];
@@ -4447,6 +4663,142 @@ function drawEnemy(e){
    });
    ctx.fillStyle="#543c2e";ell(0,7.4*s,4.6*s,3.4*s);ctx.fill();
    break;
+  case "robot": /* 宇宙ロボット：ドーム頭とスラスター */
+   /* スラスターの炎 */
+   var rfl=1+Math.sin(G.time*24+e.phase)*.22;
+   ctx.fillStyle="rgba(90,190,255,.8)";
+   ctx.beginPath();ctx.moveTo(-7*s,24*s);
+   ctx.quadraticCurveTo(0,(38*rfl)*s,7*s,24*s);
+   ctx.quadraticCurveTo(0,29*s,-7*s,24*s);ctx.closePath();ctx.fill();
+   ctx.fillStyle="rgba(230,248,255,.95)";
+   ctx.beginPath();ctx.moveTo(-3.6*s,24*s);
+   ctx.quadraticCurveTo(0,(32*rfl)*s,3.6*s,24*s);
+   ctx.quadraticCurveTo(0,27*s,-3.6*s,24*s);ctx.closePath();ctx.fill();
+   /* 腕 */
+   [-1,1].forEach(function(d){
+    ctx.strokeStyle="#5a7186";ctx.lineWidth=6*s;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(d*14*s,8*s);
+    ctx.quadraticCurveTo(d*23*s,12*s,d*22*s,(20+Math.sin(G.time*6+e.phase+d*2)*3.4)*s);ctx.stroke();
+    ctx.fillStyle="#8aa3b8";circ(d*22*s,(21+Math.sin(G.time*6+e.phase+d*2)*3.4)*s,5*s);ctx.fill();
+    ctx.fillStyle="#ffd93b";circ(d*15*s,6*s,4.4*s);ctx.fill(); /* 肩ランプ */
+   });
+   /* 体 */
+   ctx.fillStyle="#c9d4e0";rr(-15*s,2*s,30*s,24*s,7*s);ctx.fill();
+   ctx.strokeStyle="#7a8a9c";ctx.lineWidth=2.2*s;rr(-15*s,2*s,30*s,24*s,7*s);ctx.stroke();
+   ctx.fillStyle="#2b7fd4";rr(-15*s,2*s,30*s,7*s,3.4*s);ctx.fill();
+   /* 胸のコア */
+   ctx.fillStyle="#17384f";circ(0,16*s,6.4*s);ctx.fill();
+   ctx.fillStyle=Math.floor(G.time*3+e.phase)%2?"#00c8ff":"#7fe3ff";circ(0,16*s,4.2*s);ctx.fill();
+   ctx.fillStyle="#fff";circ(-1.6*s,14.4*s,1.5*s);ctx.fill();
+   /* ドーム頭 */
+   ctx.fillStyle="rgba(174,233,255,.5)";
+   ctx.beginPath();ctx.arc(0,2*s,16*s,Math.PI,0);ctx.closePath();ctx.fill();
+   ctx.fillStyle="#eef3f8";ell(0,-5*s,12.4*s,10.6*s);ctx.fill();
+   ctx.strokeStyle="#7a8a9c";ctx.lineWidth=2*s;ell(0,-5*s,12.4*s,10.6*s);ctx.stroke();
+   /* 目（てらちゃんを見る） */
+   var rlook=clamp((G.player.x-e.x)/160,-1,1)*2.2;
+   [-1,1].forEach(function(d){
+    ctx.fillStyle="#17384f";ell((d*5.4+rlook)*s,-6*s,3*s,4*s);ctx.fill();
+    ctx.fillStyle="#00c8ff";circ((d*5.4+rlook)*s,-5.4*s,1.7*s);ctx.fill();
+    ctx.fillStyle="#fff";circ((d*5.4+rlook-1)*s,-7.6*s,.95*s);ctx.fill();
+    ctx.strokeStyle="#3a4a63";ctx.lineWidth=2.6*s;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(d*10*s,-13*s);ctx.lineTo(d*2.4*s,-10.6*s);ctx.stroke();
+   });
+   ctx.strokeStyle="#3a4a63";ctx.lineWidth=2.2*s;
+   ctx.beginPath();ctx.moveTo(-4*s,1.4*s);ctx.lineTo(4*s,1.4*s);ctx.stroke();
+   ctx.fillStyle="rgba(255,150,170,.55)";
+   ell(-9.4*s,-1*s,3.4*s,2.3*s);ctx.fill();ell(9.4*s,-1*s,3.4*s,2.3*s);ctx.fill();
+   /* アンテナ */
+   ctx.strokeStyle="#8a97a8";ctx.lineWidth=2.8*s;
+   ctx.beginPath();ctx.moveTo(0,-15*s);ctx.lineTo(0,-24*s);ctx.stroke();
+   ctx.fillStyle=Math.floor(G.time*3+e.phase)%2?"#ff3838":"#ffb3b3";
+   circ(0,-26.4*s,3.4*s);ctx.fill();
+   break;
+  case "drone": /* 偵察ドローン：4つのローターと大きな目 */
+   [-1,1].forEach(function(d){
+    /* ローターアーム */
+    ctx.strokeStyle="#5a7186";ctx.lineWidth=4.4*s;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(d*8*s,-6*s);ctx.lineTo(d*21*s,-13*s);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(d*9*s,7*s);ctx.lineTo(d*20*s,12*s);ctx.stroke();
+    /* 回転するプロペラ（ぼやけた円盤） */
+    [[21,-15],[20,10]].forEach(function(pt){
+     var pw=(11+Math.abs(Math.sin(G.time*34+e.phase+d))*5)*s;
+     ctx.fillStyle="rgba(200,225,245,.5)";ell(d*pt[0]*s,pt[1]*s,pw,2.8*s);ctx.fill();
+     ctx.fillStyle="#3a4a63";circ(d*pt[0]*s,pt[1]*s,2.6*s);ctx.fill();
+    });
+   });
+   /* 本体 */
+   ctx.fillStyle="#f28c3a";ell(0,0,15*s,13*s);ctx.fill();
+   ctx.fillStyle="#ffb35c";ell(-4.4*s,-5*s,8*s,6*s,-.4);ctx.fill();
+   ctx.strokeStyle="#b35a17";ctx.lineWidth=2.2*s;ell(0,0,15*s,13*s);ctx.stroke();
+   ctx.fillStyle="#fff";rr(-15*s,4*s,30*s,5*s,2.4*s);ctx.fill();
+   /* 大きなカメラ目 */
+   var dlook=clamp((G.player.x-e.x)/150,-1,1)*2.4;
+   ctx.fillStyle="#17384f";circ(0,-2*s,8*s);ctx.fill();
+   ctx.fillStyle="#00c8ff";circ(dlook*s,-1.4*s,4.8*s);ctx.fill();
+   ctx.fillStyle="#0a2438";circ(dlook*s,-1.4*s,2.4*s);ctx.fill();
+   ctx.fillStyle="#fff";circ((dlook-1.8)*s,-3.6*s,1.5*s);ctx.fill();
+   ctx.strokeStyle="#7a3c10";ctx.lineWidth=2.8*s;ctx.lineCap="round";
+   ctx.beginPath();ctx.moveTo(-9*s,-11*s);ctx.lineTo(-3*s,-8.6*s);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(9*s,-11*s);ctx.lineTo(3*s,-8.6*s);ctx.stroke();
+   /* 小さな足 */
+   [-1,1].forEach(function(d){
+    ctx.strokeStyle="#5a7186";ctx.lineWidth=3.6*s;
+    ctx.beginPath();ctx.moveTo(d*6*s,12*s);ctx.lineTo(d*8*s,19*s);ctx.stroke();
+    ctx.fillStyle="#3a4a63";ell(d*8.6*s,20*s,4.4*s,2.8*s);ctx.fill();
+   });
+   break;
+  case "rocket": /* ロケット：鼻先を下に向けて突っ込んでくる */
+   /* 炎（上向き） */
+   var kfl=1+Math.sin(G.time*26+e.phase)*.2;
+   ctx.fillStyle="rgba(255,110,40,.85)";
+   ctx.beginPath();ctx.moveTo(-8*s,-20*s);
+   ctx.quadraticCurveTo(-5*s,(-38*kfl)*s,0,(-46*kfl)*s);
+   ctx.quadraticCurveTo(5*s,(-38*kfl)*s,8*s,-20*s);
+   ctx.quadraticCurveTo(0,-26*s,-8*s,-20*s);ctx.closePath();ctx.fill();
+   ctx.fillStyle="rgba(255,205,70,.95)";
+   ctx.beginPath();ctx.moveTo(-4.4*s,-21*s);
+   ctx.quadraticCurveTo(-2.4*s,(-32*kfl)*s,0,(-37*kfl)*s);
+   ctx.quadraticCurveTo(2.4*s,(-32*kfl)*s,4.4*s,-21*s);
+   ctx.quadraticCurveTo(0,-25*s,-4.4*s,-21*s);ctx.closePath();ctx.fill();
+   /* フィン */
+   [-1,1].forEach(function(d){
+    ctx.fillStyle="#e84855";
+    ctx.beginPath();ctx.moveTo(d*10*s,-4*s);
+    ctx.quadraticCurveTo(d*22*s,-16*s,d*21*s,-26*s);
+    ctx.quadraticCurveTo(d*13*s,-22*s,d*10*s,-18*s);
+    ctx.closePath();ctx.fill();
+    ctx.strokeStyle="#a02a37";ctx.lineWidth=2*s;ctx.stroke();
+   });
+   /* 本体 */
+   ctx.fillStyle="#eef3f8";
+   ctx.beginPath();ctx.moveTo(0,30*s);
+   ctx.quadraticCurveTo(13*s,16*s,12*s,-2*s);
+   ctx.quadraticCurveTo(11*s,-18*s,0,-22*s);
+   ctx.quadraticCurveTo(-11*s,-18*s,-12*s,-2*s);
+   ctx.quadraticCurveTo(-13*s,16*s,0,30*s);ctx.closePath();ctx.fill();
+   ctx.strokeStyle="#8a97a8";ctx.lineWidth=2.2*s;ctx.stroke();
+   ctx.fillStyle="#e84855";
+   ctx.beginPath();ctx.moveTo(0,30*s);
+   ctx.quadraticCurveTo(8.6*s,21*s,10.6*s,12*s);
+   ctx.lineTo(-10.6*s,12*s);
+   ctx.quadraticCurveTo(-8.6*s,21*s,0,30*s);ctx.closePath();ctx.fill();
+   ctx.fillStyle="#2b7fd4";rr(-11.6*s,-14*s,23.2*s,6*s,3*s);ctx.fill();
+   /* 窓と顔 */
+   ctx.fillStyle="#17384f";circ(0,-1*s,7.6*s);ctx.fill();
+   ctx.fillStyle="#aee9ff";circ(0,-1*s,6*s);ctx.fill();
+   [-1,1].forEach(function(d){
+    ctx.fillStyle="#17384f";ell(d*2.6*s,-2.4*s,1.5*s,2.1*s);ctx.fill();
+    ctx.fillStyle="#fff";circ(d*2.6*s-.6*s,-3.4*s,.7*s);ctx.fill();
+    ctx.strokeStyle="#17384f";ctx.lineWidth=1.9*s;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(d*5*s,-6.4*s);ctx.lineTo(d*1.2*s,-5*s);ctx.stroke();
+   });
+   ctx.fillStyle="#17384f";ell(0,2.6*s,2.4*s,1.9*s);ctx.fill();
+   ctx.fillStyle="rgba(255,255,255,.65)";ell(-5.4*s,6*s,2.6*s,6*s,.24);ctx.fill();
+   break;
+  case "minitachi": /* ミニタチコマ */
+   drawMiniTachiBody(s,e.phase);
+   break;
  }
  ctx.restore();
 }
@@ -5177,7 +5529,218 @@ function drawHumanBoss(bo,s){
   ctx.textAlign="center";ctx.textBaseline="middle";
   ctx.fillText(bo.angerOrbit?"怒った！":"月の岩だ！",0,0);
   ctx.restore();
+ }else if(bo.type==="tachikoma"){
+  drawTachikomaBoss(bo,s);
  }
+}
+/* ミニタチコマ：青い丸い体に大きな目玉カメラ、4本脚、背中の膨らみ。
+   ボスの背中から雨のように発射される子たちもこの姿 */
+function drawMiniTachiBody(s,phase){
+ var t=G.time;
+ var look=clamp((G.player.x)/W*2-1,-1,1);
+ /* 4本脚（カサカサ動く） */
+ [[-1,-4,-24,-12,-26,6],[1,-4,24,-12,26,6],
+  [-1,8,-23,13,-24,24],[1,8,23,13,24,24]].forEach(function(L,li){
+  var step=Math.sin(t*12+phase+li*1.7)*2.6;
+  ctx.strokeStyle="#17548f";ctx.lineWidth=5.4*s;ctx.lineCap="round";ctx.lineJoin="round";
+  ctx.beginPath();ctx.moveTo(L[1]*s,L[2]*s);
+  ctx.lineTo(L[3]*s,(L[4]+step*.4)*s);
+  ctx.lineTo(L[5]*s,(L[6]+step)*s);ctx.stroke();
+  ctx.fillStyle="#2b7fd4";circ(L[3]*s,(L[4]+step*.4)*s,3.6*s);ctx.fill();
+  ctx.fillStyle="#17384f";ell(L[5]*s,(L[6]+step+1.6)*s,5.4*s,3.2*s);ctx.fill();
+ });
+ /* 背中の膨らみ（操縦席） */
+ ctx.fillStyle="#1d66ad";ell(0,-15*s,13.4*s,8.6*s);ctx.fill();
+ ctx.fillStyle="#7fc4f0";ell(-4*s,-18*s,7*s,4*s,-.3);ctx.fill();
+ ctx.fillStyle=Math.floor(t*2.6+phase)%2?"#ff5252":"#ffb3b3";
+ circ(0,-21.4*s,2.6*s);ctx.fill();
+ /* 丸い体 */
+ ctx.fillStyle="#2b7fd4";ell(0,2*s,19*s,16.4*s);ctx.fill();
+ ctx.strokeStyle="#17548f";ctx.lineWidth=2.2*s;ell(0,2*s,19*s,16.4*s);ctx.stroke();
+ ctx.fillStyle="#7fc4f0";ell(-6*s,-6*s,10*s,7.4*s,-.4);ctx.fill();
+ ctx.fillStyle="#dceefb";ell(0,9*s,11.4*s,8.4*s);ctx.fill();
+ /* 小さな横目 */
+ [-1,1].forEach(function(d){
+  ctx.fillStyle="#fff";circ(d*13.4*s,-6*s,3.8*s);ctx.fill();
+  ctx.strokeStyle="#17548f";ctx.lineWidth=1.7*s;ctx.stroke();
+  ctx.fillStyle="#17384f";circ((d*13.4+look*1.2)*s,-5.4*s,1.9*s);ctx.fill();
+  ctx.fillStyle="#fff";circ((d*13.4+look*1.2-.7)*s,-6.2*s,.75*s);ctx.fill();
+ });
+ /* 大きな目玉カメラ */
+ ctx.fillStyle="#17384f";circ(0,-3*s,8.6*s);ctx.fill();
+ ctx.fillStyle="#fff";circ(0,-3*s,7.2*s);ctx.fill();
+ ctx.fillStyle="#00a8e8";circ(look*2.2*s,-2.2*s,4.4*s);ctx.fill();
+ ctx.fillStyle="#0a2438";circ(look*2.2*s,-2.2*s,2.3*s);ctx.fill();
+ ctx.fillStyle="#fff";circ((look*2.2-1.8)*s,-4.4*s,1.5*s);ctx.fill();
+ /* 口のグリルとほっぺ */
+ ctx.fillStyle="#17548f";rr(-5.4*s,6.4*s,10.8*s,4.6*s,2.2*s);ctx.fill();
+ ctx.strokeStyle="#aee9ff";ctx.lineWidth=1.5*s;ctx.lineCap="round";
+ [-3.2,0,3.2].forEach(function(gx){
+  ctx.beginPath();ctx.moveTo(gx*s,7.4*s);ctx.lineTo(gx*s,10*s);ctx.stroke();
+ });
+ ctx.fillStyle="rgba(255,150,170,.65)";
+ ell(-11.4*s,3.4*s,3.8*s,2.5*s);ctx.fill();ell(11.4*s,3.4*s,3.8*s,2.5*s);ctx.fill();
+}
+/* タチコマ風ロボット（ボス）：ミニタチコマの大きな姿。
+   前の足には追尾ミサイルのポッド、背中のハッチが開くとミニタチコマの雨、
+   大きな目玉が光るとレーザービームの合図 */
+function drawTachikomaBoss(bo,s){
+ var t=G.time,frac=bo.hp/bo.maxhp,rage=frac<.5;
+ var lookX=clamp((G.player.x-bo.x)/220,-1,1),lookY=clamp((G.player.y-bo.y)/320,0,1);
+ /* 4本脚 */
+ [[-16,-6,-31,-15,-34,9,0],[16,-6,31,-15,34,9,1],
+  [-14,11,-30,17,-32,31,2],[14,11,30,17,32,31,3]].forEach(function(L){
+  var step=Math.sin(t*11+L[6]*1.7)*2.4;
+  ctx.strokeStyle="#144a80";ctx.lineWidth=7.4*s;ctx.lineCap="round";ctx.lineJoin="round";
+  ctx.beginPath();ctx.moveTo(L[0]*s,L[1]*s);
+  ctx.lineTo(L[2]*s,(L[3]+step*.4)*s);
+  ctx.lineTo(L[4]*s,(L[5]+step)*s);ctx.stroke();
+  ctx.strokeStyle="#2b7fd4";ctx.lineWidth=4.6*s;
+  ctx.beginPath();ctx.moveTo(L[0]*s,L[1]*s);
+  ctx.lineTo(L[2]*s,(L[3]+step*.4)*s);
+  ctx.lineTo(L[4]*s,(L[5]+step)*s);ctx.stroke();
+  ctx.fillStyle="#17548f";circ(L[2]*s,(L[3]+step*.4)*s,4.6*s);ctx.fill();
+  ctx.fillStyle="#7fc4f0";circ(L[2]*s,(L[3]+step*.4)*s,2.2*s);ctx.fill();
+  /* 足先 */
+  ctx.fillStyle="#17384f";ell(L[4]*s,(L[5]+step+2)*s,7*s,4*s);ctx.fill();
+  ctx.fillStyle="#2b7fd4";ell(L[4]*s,(L[5]+step+.6)*s,6.2*s,2.8*s);ctx.fill();
+  if(L[6]>=2){ /* 前の足：追尾ミサイルのポッド */
+   var d=L[6]===2?-1:1;
+   ctx.save();ctx.translate((L[4]+d*2)*s,(L[5]+step-6)*s);ctx.rotate(d*.35);
+   ctx.fillStyle="#3a4a63";rr(-6.4*s,-7*s,12.8*s,11*s,3*s);ctx.fill();
+   ctx.strokeStyle="#17384f";ctx.lineWidth=1.8*s;rr(-6.4*s,-7*s,12.8*s,11*s,3*s);ctx.stroke();
+   [-3.2,3.2].forEach(function(tx){
+    ctx.fillStyle="#101c2c";circ(tx*s,1.6*s,2.7*s);ctx.fill();
+    ctx.fillStyle=bo.missileFlashT>0?"#ffb35c":"#e84855";circ(tx*s,1.6*s,1.6*s);ctx.fill();
+   });
+   if(bo.missileFlashT>0){
+    ctx.fillStyle="rgba(255,200,90,"+(bo.missileFlashT*2.4)+")";
+    circ(0,4*s,9*s);ctx.fill();
+   }
+   ctx.restore();
+  }
+ });
+ /* 背中の膨らみとハッチ（開くとミニタチコマの雨） */
+ ctx.fillStyle="#1d66ad";ell(0,-20*s,17.4*s,11*s);ctx.fill();
+ ctx.strokeStyle="#144a80";ctx.lineWidth=2.2*s;ell(0,-20*s,17.4*s,11*s);ctx.stroke();
+ ctx.fillStyle="#7fc4f0";ell(-5.4*s,-24*s,9*s,5*s,-.3);ctx.fill();
+ var hatch=bo.hatchT>0?clamp(bo.hatchT/.95,0,1):0;
+ var hatchOpen=hatch>0?Math.sin(Math.min(1,(1-hatch)*3)*Math.PI*.5)*Math.min(1,hatch*3):0;
+ if(hatchOpen>.05){ /* ハッチが開いて中が光る */
+  ctx.fillStyle="#0a2438";ell(0,-25*s,10.4*s*hatchOpen,4.6*s);ctx.fill();
+  ctx.fillStyle="rgba(125,220,255,.85)";ell(0,-25*s,8*s*hatchOpen,3.2*s);ctx.fill();
+  ctx.save();ctx.translate(-10*s,-25*s);ctx.rotate(-hatchOpen*1.15);
+  ctx.fillStyle="#2b7fd4";ell(5*s,0,10*s,3.6*s);ctx.fill();
+  ctx.strokeStyle="#144a80";ctx.lineWidth=1.8*s;ctx.stroke();
+  ctx.restore();
+  ctx.save();ctx.translate(10*s,-25*s);ctx.rotate(hatchOpen*1.15);
+  ctx.fillStyle="#2b7fd4";ell(-5*s,0,10*s,3.6*s);ctx.fill();
+  ctx.strokeStyle="#144a80";ctx.lineWidth=1.8*s;ctx.stroke();
+  ctx.restore();
+ }else{
+  ctx.strokeStyle="#144a80";ctx.lineWidth=2*s;
+  ctx.beginPath();ctx.ellipse(0,-25*s,10.4*s,4.2*s,0,0,Math.PI*2);ctx.stroke();
+ }
+ /* 背中のランプ（怒ると赤く速く点滅） */
+ ctx.fillStyle=Math.floor(t*(rage?6:2.6))%2?(rage?"#ff3838":"#ffb35c"):"#ffe9c4";
+ circ(13.4*s,-24*s,2.8*s);ctx.fill();
+ circ(-13.4*s,-24*s,2.8*s);ctx.fill();
+ /* 触角アンテナ */
+ [-1,1].forEach(function(d){
+  ctx.strokeStyle="#17548f";ctx.lineWidth=2.6*s;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(d*9*s,-27*s);
+  ctx.quadraticCurveTo(d*16*s,-36*s,d*19*s,-33*s+Math.sin(t*7+d)*1.8*s);ctx.stroke();
+  ctx.fillStyle="#ffd93b";circ(d*19*s,-33.6*s+Math.sin(t*7+d)*1.8*s,3*s);ctx.fill();
+  ctx.fillStyle="#fff";circ(d*19*s-1*s,-34.6*s+Math.sin(t*7+d)*1.8*s,1.1*s);ctx.fill();
+ });
+ /* 丸い体 */
+ ctx.fillStyle="#2b7fd4";ell(0,2*s,25*s,21.4*s);ctx.fill();
+ ctx.strokeStyle="#144a80";ctx.lineWidth=2.6*s;ell(0,2*s,25*s,21.4*s);ctx.stroke();
+ ctx.fillStyle="#7fc4f0";ell(-8*s,-8*s,13*s,9.4*s,-.4);ctx.fill();
+ ctx.fillStyle="#dceefb";ell(0,12*s,15*s,10.6*s);ctx.fill();
+ ctx.strokeStyle="rgba(23,84,143,.4)";ctx.lineWidth=2*s;
+ ctx.beginPath();ctx.ellipse(0,12*s,15*s,10.6*s,0,Math.PI*.12,Math.PI*.88);ctx.stroke();
+ /* 腕（マニピュレーター） */
+ [-1,1].forEach(function(d){
+  var wave=Math.sin(t*5.4+d*2)*3;
+  ctx.strokeStyle="#17548f";ctx.lineWidth=5.4*s;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(d*22*s,4*s);
+  ctx.quadraticCurveTo(d*30*s,8*s,d*29*s,(15+wave)*s);ctx.stroke();
+  ctx.strokeStyle="#3a4a63";ctx.lineWidth=3.4*s;
+  ctx.beginPath();ctx.moveTo(d*29*s,(15+wave)*s);ctx.lineTo(d*25.4*s,(20+wave)*s);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(d*29*s,(15+wave)*s);ctx.lineTo(d*32.6*s,(20+wave)*s);ctx.stroke();
+ });
+ /* 小さな横目 */
+ [-1,1].forEach(function(d){
+  ctx.fillStyle="#fff";circ(d*17.6*s,-8*s,4.8*s);ctx.fill();
+  ctx.strokeStyle="#17548f";ctx.lineWidth=2*s;ctx.stroke();
+  ctx.fillStyle="#17384f";circ((d*17.6+lookX*1.6)*s,(-7.4+lookY)*s,2.4*s);ctx.fill();
+  ctx.fillStyle="#fff";circ((d*17.6+lookX*1.6-1)*s,(-8.4+lookY)*s,.95*s);ctx.fill();
+ });
+ /* 大きな目玉カメラ（レーザーの発射口） */
+ var glow=bo.eyeGlow||0;
+ if(glow>0){
+  ctx.fillStyle="rgba(255,60,110,"+(.32*glow)+")";circ(0,-4*s,(15+glow*5)*s);ctx.fill();
+  ctx.fillStyle="rgba(255,140,180,"+(.4*glow)+")";circ(0,-4*s,12.6*s);ctx.fill();
+ }
+ ctx.fillStyle="#17384f";circ(0,-4*s,11.4*s);ctx.fill();
+ ctx.fillStyle="#fff";circ(0,-4*s,9.8*s);ctx.fill();
+ ctx.fillStyle=glow>.4?"#ff2e6e":(rage?"#ff8c2e":"#00a8e8");
+ circ(lookX*3*s,(-3+lookY*2.2)*s,6*s);ctx.fill();
+ ctx.fillStyle="#0a2438";circ(lookX*3*s,(-3+lookY*2.2)*s,3.1*s);ctx.fill();
+ if(glow>0){ctx.fillStyle="rgba(255,255,255,"+(.55*glow)+")";
+  circ(lookX*3*s,(-3+lookY*2.2)*s,(1.6+glow*2.4)*s);ctx.fill();}
+ ctx.fillStyle="#fff";circ((lookX*3-2.4)*s,(-6+lookY*2.2)*s,2*s);ctx.fill();
+ /* 怒り眉（怒ったときだけ） */
+ if(rage){
+  ctx.strokeStyle="#144a80";ctx.lineWidth=3.4*s;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(-11*s,-14.6*s);ctx.lineTo(-3.4*s,-11.6*s);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(11*s,-14.6*s);ctx.lineTo(3.4*s,-11.6*s);ctx.stroke();
+ }
+ /* 口のグリルとほっぺ */
+ ctx.fillStyle="#17548f";rr(-7*s,8.6*s,14*s,6*s,3*s);ctx.fill();
+ ctx.strokeStyle="#aee9ff";ctx.lineWidth=1.9*s;ctx.lineCap="round";
+ [-4.2,-1.4,1.4,4.2].forEach(function(gx){
+  ctx.beginPath();ctx.moveTo(gx*s,10*s);ctx.lineTo(gx*s,13.2*s);ctx.stroke();
+ });
+ ctx.fillStyle="rgba(255,150,170,.7)";
+ ell(-14.6*s,4.6*s,4.8*s,3.2*s);ctx.fill();ell(14.6*s,4.6*s,4.8*s,3.2*s);ctx.fill();
+ /* 吹き出し */
+ var pop=1+Math.sin(t*5)*.06;
+ ctx.save();ctx.translate(-40*s,-38*s);ctx.scale(pop,pop);ctx.rotate(-.08);
+ ctx.fillStyle="#fff";rr(-30*s,-10*s,60*s,19*s,9*s);ctx.fill();
+ ctx.beginPath();ctx.moveTo(16*s,8*s);ctx.lineTo(26*s,16*s);ctx.lineTo(8*s,9*s);ctx.closePath();ctx.fill();
+ ctx.fillStyle=rage?"#c22e1e":"#17548f";
+ ctx.font="800 "+(10.4*s)+"px 'M PLUS Rounded 1c',sans-serif";
+ ctx.textAlign="center";ctx.textBaseline="middle";
+ ctx.fillText(rage?"あれれー？":"みーつけた！",0,0);
+ ctx.restore();
+}
+/* 目玉レーザーの予告線とビーム */
+function drawTachiLaser(bo){
+ var L=bo.laser;if(!L||L.state==="cool")return;
+ var eye=tachiEyePos(bo),frac=bo.hp/bo.maxhp;
+ var ex=eye.x+Math.cos(L.ang)*950,ey=eye.y+Math.sin(L.ang)*950;
+ ctx.save();ctx.lineCap="round";
+ if(L.state==="warn"){ /* 予告：細い点線でねらいが見える */
+  var a=.4+.45*Math.abs(Math.sin(G.time*16));
+  ctx.strokeStyle="rgba(255,70,110,"+a+")";ctx.lineWidth=2.6;
+  ctx.setLineDash([10,9]);ctx.lineDashOffset=-G.time*130;
+  ctx.beginPath();ctx.moveTo(eye.x,eye.y);ctx.lineTo(ex,ey);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle="rgba(255,120,160,"+a+")";circ(eye.x,eye.y,7);ctx.fill();
+ }else{ /* 発射：太いビーム（体力が減るほど少し太くなる） */
+  var halfW=15+6*(1-frac);
+  ctx.strokeStyle="rgba(255,46,110,.32)";ctx.lineWidth=halfW*2.5;
+  ctx.beginPath();ctx.moveTo(eye.x,eye.y);ctx.lineTo(ex,ey);ctx.stroke();
+  ctx.strokeStyle="rgba(255,110,70,.75)";ctx.lineWidth=halfW*1.55;
+  ctx.beginPath();ctx.moveTo(eye.x,eye.y);ctx.lineTo(ex,ey);ctx.stroke();
+  ctx.strokeStyle="#fff3f6";ctx.lineWidth=halfW*.72;
+  ctx.beginPath();ctx.moveTo(eye.x,eye.y);ctx.lineTo(ex,ey);ctx.stroke();
+  ctx.fillStyle="rgba(255,200,220,.9)";circ(eye.x,eye.y,halfW*1.05);ctx.fill();
+  ctx.fillStyle="#fff";circ(eye.x,eye.y,halfW*.55);ctx.fill();
+ }
+ ctx.restore();
 }
 /* 分裂したミニ宇宙人：タコ型宇宙人の小型版。
    本物だけ赤く点滅し、赤い輪で囲まれる。ニセモノは紫のまま。
@@ -5320,7 +5883,7 @@ function drawBoss(bo){
  ctx.strokeStyle=rage?"rgba(255,60,60,.75)":"rgba(150,80,220,.55)";
  ctx.lineWidth=3.4;circ(0,0,bo.r*1.16*pulse);ctx.stroke();
  /* コウモリの翼（人間ボスと月の岩宇宙人はオーラのみ） */
- var human=["baseball","auntie","drunk","yankee","grandpa","tengu","moonrock","octoboss"].indexOf(bo.type)>=0;
+ var human=["baseball","auntie","drunk","yankee","grandpa","tengu","moonrock","octoboss","tachikoma"].indexOf(bo.type)>=0;
  var flap=Math.sin(G.time*(6+rage*3))*.34;
  if(!human)[-1,1].forEach(function(d){
   ctx.save();ctx.translate(d*bo.r*.72,-bo.r*.18);ctx.rotate(d*(-.18+flap));
@@ -5407,12 +5970,12 @@ function drawBG(){
  g.addColorStop(0,st.sky[0]);g.addColorStop(.6,st.sky[1]);g.addColorStop(1,st.sky[2]);
  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
 
- if(st.deco==="stars"||st.deco==="night"||st.deco==="yokai"||st.deco==="space"||st.deco==="mars"){
+ if(st.deco==="stars"||st.deco==="night"||st.deco==="yokai"||st.deco==="space"||st.deco==="mars"||st.deco==="station"){
   /* 宇宙の星は敵に見えないよう、小さく薄く。十字のきらめきも無し */
-  ctx.fillStyle=(st.deco==="space"||st.deco==="mars")?"rgba(190,205,235,.9)":"rgba(255,255,255,.9)";
+  ctx.fillStyle=(st.deco==="space"||st.deco==="mars"||st.deco==="station")?"rgba(190,205,235,.9)":"rgba(255,255,255,.9)";
   G.deco.forEach(function(d,i){
    var tw=.5+Math.abs(Math.sin(G.time*2+i))*0.5;
-   if(st.deco==="space"||st.deco==="mars"){
+   if(st.deco==="space"||st.deco==="mars"||st.deco==="station"){
     ctx.globalAlpha=tw*.32;circ(d.x,d.y,1.15*d.s);ctx.fill();
    }else{
     ctx.globalAlpha=tw;circ(d.x,d.y,1.8*d.s);ctx.fill();
@@ -5478,6 +6041,62 @@ function drawBG(){
    ctx.beginPath();ctx.arc(mx,my,mr-1,Math.PI*1.02,Math.PI*1.72);ctx.stroke();
    ctx.strokeStyle="rgba(120,60,50,.55)";ctx.lineWidth=2;
    circ(mx,my,mr);ctx.stroke();
+  }else if(st.deco==="station"){
+   /* 大きなリング型宇宙ステーション（背景らしく薄く、敵が溶けない色で） */
+   var sx2=W/2,sy2=330,sr2=198;
+   ctx.save();ctx.globalAlpha=.5;
+   /* 太陽光パネルの翼 */
+   [-1,1].forEach(function(d){
+    ctx.strokeStyle="rgba(140,165,195,.8)";ctx.lineWidth=5;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(sx2+d*sr2*.72,sy2);ctx.lineTo(sx2+d*(sr2+52),sy2);ctx.stroke();
+    for(var pi=0;pi<2;pi++){
+     var px=sx2+d*(sr2+16+pi*34);
+     ctx.fillStyle="rgba(43,94,160,.75)";
+     rr(px-15,sy2-34,30,68,4);ctx.fill();
+     ctx.strokeStyle="rgba(140,200,245,.55)";ctx.lineWidth=1.6;
+     rr(px-15,sy2-34,30,68,4);ctx.stroke();
+     [-17,0,17].forEach(function(gy){
+      ctx.beginPath();ctx.moveTo(px-14,sy2+gy);ctx.lineTo(px+14,sy2+gy);ctx.stroke();});
+    }
+   });
+   /* リングとスポーク */
+   ctx.strokeStyle="rgba(150,175,205,.85)";ctx.lineWidth=17;
+   circ(sx2,sy2,sr2);ctx.stroke();
+   ctx.strokeStyle="rgba(90,120,155,.9)";ctx.lineWidth=17;
+   ctx.beginPath();ctx.arc(sx2,sy2,sr2,Math.PI*.62,Math.PI*1.28);ctx.stroke();
+   ctx.strokeStyle="rgba(210,230,250,.5)";ctx.lineWidth=3;
+   circ(sx2,sy2,sr2-9);ctx.stroke();circ(sx2,sy2,sr2+9);ctx.stroke();
+   ctx.strokeStyle="rgba(140,165,195,.75)";ctx.lineWidth=6;
+   for(var spi=0;spi<6;spi++){
+    var spa=spi/6*Math.PI*2+G.time*.008;
+    ctx.beginPath();
+    ctx.moveTo(sx2+Math.cos(spa)*34,sy2+Math.sin(spa)*34);
+    ctx.lineTo(sx2+Math.cos(spa)*(sr2-8),sy2+Math.sin(spa)*(sr2-8));
+    ctx.stroke();
+   }
+   /* 中央ハブ */
+   ctx.fillStyle="rgba(170,195,220,.9)";circ(sx2,sy2,34);ctx.fill();
+   ctx.fillStyle="rgba(110,140,175,.95)";circ(sx2,sy2,24);ctx.fill();
+   ctx.fillStyle="rgba(220,240,255,.8)";ell(sx2-9,sy2-11,12,8,-.4);ctx.fill();
+   /* リングの窓明かりと点滅ランプ */
+   for(var wi2=0;wi2<28;wi2++){
+    var wa3=wi2/28*Math.PI*2;
+    var wx2=sx2+Math.cos(wa3)*sr2,wy2=sy2+Math.sin(wa3)*sr2;
+    if(wi2%7===0){
+     ctx.fillStyle=Math.floor(G.time*2+wi2)%2?"rgba(255,90,90,.95)":"rgba(255,180,180,.5)";
+     circ(wx2,wy2,3.4);ctx.fill();
+    }else{
+     ctx.fillStyle="rgba(255,225,160,.85)";circ(wx2,wy2,2.2);ctx.fill();
+    }
+   }
+   ctx.restore();
+   /* 遠くの地球（薄く） */
+   ctx.fillStyle="rgba(90,180,255,.08)";circ(52,104,24);ctx.fill();
+   ctx.fillStyle="rgba(58,125,205,.36)";circ(52,104,18);ctx.fill();
+   ctx.fillStyle="rgba(87,180,106,.32)";
+   ell(44,97,7.6,4.8,-.5);ctx.fill();ell(58,110,6.8,4.2,.4);ctx.fill();
+   ctx.fillStyle="rgba(255,255,255,.28)";
+   ell(57,95,8.4,2.7,-.3);ctx.fill();ell(42,106,6.8,2.3,.25);ctx.fill();
   }else{
    /* moon */
    ctx.fillStyle="#fff6d8";circ(W-78,96,30);ctx.fill();
@@ -5493,7 +6112,7 @@ function drawBG(){
  /* scrolling ground-side decorations */
  G.deco.forEach(function(d){
   ctx.save();ctx.translate(d.x,d.y);ctx.scale(d.s,d.s);
-  if(st.deco==="space"||st.deco==="mars")ctx.globalAlpha=.3; /* 惑星・小惑星・流れ星も背景らしく薄く */
+  if(st.deco==="space"||st.deco==="mars"||st.deco==="station")ctx.globalAlpha=.3; /* 惑星・小惑星・流れ星も背景らしく薄く */
   if(st.deco==="port"){
    if(d.k===0){ /* island */
     ctx.fillStyle="rgba(90,170,140,.5)";
@@ -5612,6 +6231,34 @@ function drawBG(){
     ctx.fillStyle="#fff";circ(-16,16,3.6);ctx.fill();
     ctx.fillStyle="rgba(174,233,255,.5)";circ(-16,16,7);ctx.fill();
    }
+  }else if(st.deco==="station"){
+   if(d.k===0){ /* 太陽光パネル */
+    ctx.fillStyle="rgba(43,94,160,.9)";rr(-30,-17,60,34,4);ctx.fill();
+    ctx.strokeStyle="rgba(140,200,245,.8)";ctx.lineWidth=2;
+    rr(-30,-17,60,34,4);ctx.stroke();
+    [-15,0,15].forEach(function(gx){
+     ctx.beginPath();ctx.moveTo(gx,-16);ctx.lineTo(gx,16);ctx.stroke();});
+    ctx.beginPath();ctx.moveTo(-29,0);ctx.lineTo(29,0);ctx.stroke();
+    ctx.fillStyle="rgba(255,255,255,.3)";rr(-27,-14,12,28,3);ctx.fill();
+   }else if(d.k===1){ /* パラボラアンテナ */
+    ctx.strokeStyle="rgba(150,170,195,.9)";ctx.lineWidth=4;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(0,22);ctx.lineTo(0,2);ctx.stroke();
+    ctx.fillStyle="rgba(220,235,248,.92)";
+    ctx.beginPath();ctx.ellipse(0,-4,24,13,-.5,Math.PI*.05,Math.PI*1.05);ctx.closePath();ctx.fill();
+    ctx.strokeStyle="rgba(130,155,185,.9)";ctx.lineWidth=2.4;ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,-4);ctx.lineTo(10,-16);ctx.stroke();
+    ctx.fillStyle=Math.floor(G.time*3+d.x)%2?"#ff5252":"#ffb3b3";
+    circ(11,-17,3.2);ctx.fill();
+   }else{ /* トラスとランプ */
+    ctx.strokeStyle="rgba(140,165,195,.85)";ctx.lineWidth=3.4;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(-28,-10);ctx.lineTo(28,-10);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-28,10);ctx.lineTo(28,10);ctx.stroke();
+    for(var ti2=0;ti2<4;ti2++){
+     ctx.beginPath();ctx.moveTo(-28+ti2*14,-10);ctx.lineTo(-14+ti2*14,10);ctx.stroke();
+     ctx.beginPath();ctx.moveTo(-28+ti2*14,10);ctx.lineTo(-14+ti2*14,-10);ctx.stroke();
+    }
+    ctx.fillStyle="rgba(255,225,160,.95)";circ(0,0,3);ctx.fill();
+   }
   }else if(st.deco==="mars"){
    if(d.k===0){ /* 火星の砂塵 */
     ctx.fillStyle="rgba(255,190,150,.5)";
@@ -5651,8 +6298,9 @@ function drawBG(){
  });
  /* soft clouds layer（宇宙では星雲） */
  ctx.fillStyle=st.deco==="mars"?"rgba(255,150,100,.08)":
+   (st.deco==="station"?"rgba(90,160,230,.07)":
    (st.deco==="space"?"rgba(130,95,230,.07)":
-   (st.deco==="yokai"?"rgba(190,220,230,.22)":"rgba(255,255,255,.5)"));
+   (st.deco==="yokai"?"rgba(190,220,230,.22)":"rgba(255,255,255,.5)")));
  for(var c=0;c<5;c++){
   var cy=((c*190+G.scroll*.55)%(H+140))-70;
   var cx=(c*137)%W;
@@ -5660,7 +6308,7 @@ function drawBG(){
  }
 }
 function drawCloudObj(c){
- if(STAGES[G.stage].deco==="space"||STAGES[G.stage].deco==="mars"){ /* 宇宙では星雲／火星では砂塵の雲からベルが出る */
+ if(STAGES[G.stage].deco==="space"||STAGES[G.stage].deco==="mars"||STAGES[G.stage].deco==="station"){ /* 宇宙では星雲／火星では砂塵の雲からベルが出る */
   var marsCloud=STAGES[G.stage].deco==="mars";
   ctx.fillStyle=marsCloud?"rgba(240,150,105,.55)":"rgba(150,110,240,.5)";
   ell(c.x,c.y,34,20);ctx.fill();
@@ -6223,6 +6871,46 @@ function drawItemShape(kind,sc,rot,b){
   circ(-11,9,3.4);ctx.fill();circ(11.4,7,2.8);ctx.fill();circ(8,-9,2.4);ctx.fill();
   ctx.fillStyle="rgba(200,170,255,.85)";ell(-3.6,1,2.6,4.6,-.35);ctx.fill();
   ctx.fillStyle="#ffffff";circ(-4.4,-2.4,1.5);ctx.fill();
+ }else if(kind==="tmissile"){ /* 追尾ミサイル：白い体に赤い頭、炎の尾。ダメージを受けると煙を吹く */
+  var mfl=1+Math.sin(G.time*30)*.25;
+  ctx.fillStyle="rgba(255,140,50,.9)";
+  ctx.beginPath();ctx.moveTo(-5,13);
+  ctx.quadraticCurveTo(-3,24*mfl,0,29*mfl);
+  ctx.quadraticCurveTo(3,24*mfl,5,13);
+  ctx.quadraticCurveTo(0,17,-5,13);ctx.closePath();ctx.fill();
+  ctx.fillStyle="rgba(255,220,110,.95)";
+  ctx.beginPath();ctx.moveTo(-2.8,13);
+  ctx.quadraticCurveTo(-1.6,20*mfl,0,23*mfl);
+  ctx.quadraticCurveTo(1.6,20*mfl,2.8,13);
+  ctx.quadraticCurveTo(0,15.6,-2.8,13);ctx.closePath();ctx.fill();
+  [-1,1].forEach(function(d){ /* フィン */
+   ctx.fillStyle="#2b7fd4";
+   ctx.beginPath();ctx.moveTo(d*6,4);
+   ctx.quadraticCurveTo(d*14,10,d*13,17);
+   ctx.quadraticCurveTo(d*8,15,d*6,12);
+   ctx.closePath();ctx.fill();
+  });
+  ctx.fillStyle="#eef3f8";
+  ctx.beginPath();ctx.moveTo(0,-19);
+  ctx.quadraticCurveTo(7.4,-10,7,2);
+  ctx.lineTo(7,13);ctx.lineTo(-7,13);ctx.lineTo(-7,2);
+  ctx.quadraticCurveTo(-7.4,-10,0,-19);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="#8a97a8";ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle="#e84855";
+  ctx.beginPath();ctx.moveTo(0,-19);
+  ctx.quadraticCurveTo(5.4,-13,6.4,-7);
+  ctx.lineTo(-6.4,-7);
+  ctx.quadraticCurveTo(-5.4,-13,0,-19);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#2b7fd4";rr(-7,5,14,5,2.4);ctx.fill();
+  /* 目玉センサー（てらちゃんを追う） */
+  ctx.fillStyle="#17384f";circ(0,-1,4);ctx.fill();
+  ctx.fillStyle=Math.floor(G.time*6)%2?"#ff3838":"#ffb3b3";circ(0,-1,2.3);ctx.fill();
+  ctx.fillStyle="#fff";circ(-1,-2.2,.95);ctx.fill();
+  if(b&&b.hp!==undefined&&b.hp<=2){ /* 壊れかけは煙を吹く */
+   ctx.fillStyle="rgba(90,100,115,.55)";
+   circ(-4,-8,4.4);ctx.fill();circ(3.6,-12,3.6);ctx.fill();
+  }
+  if(b&&b.flash>0){ctx.fillStyle="rgba(255,255,255,.75)";ell(0,-2,9,17);ctx.fill();}
  }else if(kind==="beam"){
   ctx.fillStyle="rgba(0,200,255,.35)";circ(0,0,13);ctx.fill();
   ctx.fillStyle="#00c8ff";circ(0,0,8.6);ctx.fill();
@@ -6247,7 +6935,7 @@ function drawEBullet(b){
  ctx.fillStyle="rgba(24,16,48,.27)";circ(0,0,b.vr+4.4);ctx.fill();
  ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=1.7;circ(0,0,b.vr+4.4);ctx.stroke();
  var rot=b.rot||0;
- if(b.kind==="fist"||b.kind==="drop"||b.kind==="meteor"||b.kind==="ink")rot=Math.atan2(b.vy,b.vx)+Math.PI/2;
+ if(b.kind==="fist"||b.kind==="drop"||b.kind==="meteor"||b.kind==="ink"||b.kind==="tmissile")rot=Math.atan2(b.vy,b.vx)+Math.PI/2;
  else if(b.kind==="shoe")rot=Math.atan2(b.vy,b.vx);
  drawItemShape(b.kind,b.scale||1,rot,b);
  ctx.restore();
@@ -6400,7 +7088,11 @@ var ENEMY_INFO={
  satellite:{name:"ピコピコ号",kind:"人工衛星",desc:"ぴこぴこ通信"},
  ufo:{name:"ユーフォー",kind:"UFO",desc:"空飛ぶ円盤"},
  rock:{name:"ゴツゴツ",kind:"岩石",desc:"ゴツゴツ岩石"},
- meteor:{name:"メラメラ",kind:"隕石",desc:"燃える隕石"}
+ meteor:{name:"メラメラ",kind:"隕石",desc:"燃える隕石"},
+ robot:{name:"ロボ太",kind:"宇宙ロボット",desc:"スラスターでふわふわ"},
+ drone:{name:"ピピ",kind:"偵察ドローン",desc:"大きな目で見張り中"},
+ rocket:{name:"ゴーゴー号",kind:"ロケット",desc:"まっすぐ突っ込む"},
+ minitachi:{name:"ちびタチ",kind:"ミニタチコマ",desc:"カサカサ足が速い"}
 };
 var ENEMY_GROUPS=[
  {title:"港町と森のなかまたち",
@@ -6410,7 +7102,9 @@ var ENEMY_GROUPS=[
  {title:"妖怪山のみなさん",
   types:["karakasa","chouchin","kappa","nekomusume","ittanmomen","oomeda","nurikabe"]},
  {title:"宇宙からのお客さま",
-  types:["alien","martian","octo","satellite","ufo","rock","meteor"]}
+  types:["alien","martian","octo","satellite","ufo","rock","meteor"]},
+ {title:"ロボット宇宙ステーションのみなさん",
+  types:["robot","drone","rocket","minitachi"]}
 ];
 var BOSS_INFO={
  baseball:{desc:"バットとボールで襲ってきた悪ガキ",
@@ -6427,6 +7121,8 @@ var BOSS_INFO={
   food:"山菜の天ぷら",hobby:"羽団扇あおぎと山頂で深呼吸"},
  moonrock:{desc:"岩を吐き、両腕を伸ばす月の主",
   food:"月見バーガー",hobby:"石集めとクレーター観察"},
+ tachikoma:{desc:"ミサイルとレーザーと、ミニタチコマの雨",
+  food:"電池味のプリン",hobby:"おしゃべりと足の手入れ"},
  octoboss:{desc:"足を高速回転させ、6体に分裂する最終ボス",
   food:"地球のプリン",hobby:"墨絵と腕のストレッチ"}
 };
@@ -6438,6 +7134,7 @@ var SCENE_CAPTIONS=[
  "巨大ハンマーと超巨大盆栽、星空で受け止めた",
  "天狗が四方を回る妖怪山を越えた",
  "宇宙服を着て、月の岩の雨をくぐり抜けた",
+ "ロボット宇宙ステーションで、ミサイルとレーザーをくぐり抜けた",
  "6体に分裂しても、赤い本物を見失わなかった"
 ];
 var STAFF_CREDITS=[
@@ -6610,6 +7307,7 @@ function fakeBoss(idx,x,y,r){
   armTXL:x-r,armTYL:y+22,armTXR:x+r,armTYR:y+22,
   angerOrbit:false,spinA:0,inkRed:false,octoPhase:0,octoSpin:0,octoExt:0,
   split:false,minis:null,realMini:0,
+  laser:null,hatchT:0,eyeGlow:0,missileFlashT:0,
   giantBonsaiState:0,giantBonsaiT:0,tentacles:null};
  if(bo.type==="octoboss")initOctoTentacles(bo);
  return bo;
@@ -6876,6 +7574,7 @@ function draw(){
  }
  G.enemies.forEach(drawEnemy);
  if(G.boss)drawBoss(G.boss);
+ if(G.boss&&G.boss.type==="tachikoma")drawTachiLaser(G.boss);
  G.bells.forEach(drawBell);
  G.bullets.forEach(drawBullet);
  G.ebullets.forEach(drawEBullet);
